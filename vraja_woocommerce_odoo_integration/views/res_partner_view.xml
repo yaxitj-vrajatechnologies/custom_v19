@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_partner_view_form_inherited" model="ir.ui.view">
+            <field name="name">Res Partner View Form Inherited</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="////page[last()]" position="after">
+                    <page name="woocommerce_info" string="WooCommerce Info">
+                        <group>
+                            <field name="woocommerce_customer_id" readonly="1"/>
+                            <field name="woocommerce_instance_id" readonly="1"/>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

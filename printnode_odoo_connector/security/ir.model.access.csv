@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_printnode_connect,access.printnode.connect,model_printnode_connect,,1,1,1,1
+access_printnode_printer_vts,access.printnode.printer.vts,model_printnode_printer_vts,,1,1,1,1
+access_printnode_computer_vts,access.printnode.computer.vts,model_printnode_computer_vts,,1,1,1,1
+access_printnode_log_vts,access.printnode.log.vts,model_printnode_log_vts,,1,1,1,1
+access_printnode_paper_vts,access.printnode.paper.vts,model_printnode_paper_vts,,1,1,1,1
+access_printnode_printjob_vts,access.printnode.printjob.vts,model_printnode_printjob_vts,,1,1,1,1
+access_printnode_rule_mixin,access.printnode.rule.mixin,model_printnode_rule_mixin,,1,1,1,1
+access_printnode_rule_action,access.printnode.rule.action,model_printnode_rule_action,,1,1,1,1
+access_printnode_rule,access.printnode.rule,model_printnode_rule,,1,1,1,1
+access_printnode_api_vts,access.printnode.api.vts,model_printnode_api_vts,,1,1,1,1
+access_printnode_log_vts_line,access.printnode.log.vts.line,model_printnode_log_vts_line,,1,1,1,1
+access_shipping_label_vts,access.shipping.label.vts,model_shipping_label_vts,,1,1,1,1
+access_shipping_label_attachment,access.shipping.label.attachment,model_shipping_label_attachment,,1,1,1,1
+access_print_base_user,access.print.base.user,model_print_base_user,,1,1,1,1
+
+

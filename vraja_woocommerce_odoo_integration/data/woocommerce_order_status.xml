@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--Create a Woocommerce Order Status product-->
+        <record id="pending_payment" model="woocommerce.order.status">
+            <field name="name">Pending Payment</field>
+            <field name="status">pending</field>
+        </record>
+
+        <record id="processing" model="woocommerce.order.status">
+            <field name="name">Processing</field>
+            <field name="status">processing</field>
+        </record>
+
+        <record id="on_hold" model="woocommerce.order.status">
+            <field name="name">On Hold</field>
+            <field name="status">on-hold</field>
+        </record>
+
+        <record id="completed" model="woocommerce.order.status">
+            <field name="name">Completed</field>
+            <field name="status">completed</field>
+        </record>
+
+        <record id="completed" model="woocommerce.order.status">
+            <field name="name">Completed</field>
+            <field name="status">completed</field>
+        </record>
+
+    </data>
+</odoo>

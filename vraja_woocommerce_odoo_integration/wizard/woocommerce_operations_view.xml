@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- WooCommerce Operations Form-->
+        <record id="woocommerce_operations_form_view" model="ir.ui.view">
+            <field name="name">woocommerce operations form view</field>
+            <field name="model">woocommerce.operations</field>
+            <field name="arch" type="xml">
+                <form>
+                    <div name="msg_operation_main">
+                        <div invisible="woocommerce_operation != 'import' or import_operations != 'import_product'">
+                            <p colspan="2" class="alert alert-info" role="alert">
+                                <h6>Notes: Import Product Process</h6>
+                                <ul>
+                                    <li>
+                                        To import Products From WooCommerce Store Based on From and To Date, It will
+                                        create Product Queue inside odoo (Woo Connector->Process->Product Queue)
+                                    </li>
+                                    <li>
+                                        Queue Automatically Processed in Background Using Cron Job. User Can also
+                                        Process Manually By Click on Process Manually Button inside the Product Queue.
+                                    </li>
+                                    <li>
+                                        If any issue in Process of Product Queue We manage the Logs. Logs is Link with
+                                        Product Queue So You can Easily Check.
+                                    </li>
+                                </ul>
+                                <h6>Notes: Import Product By- Remote IDs</h6>
+                                <ul>
+                                    <li>
+                                        To import Products Based on Specify WooCommerce Template IDs Example of
+                                        Enter WooCommerce product template IDs:
+                                        353, 308, 294, 131, 260, 274
+                                    </li>
+                                    <li>
+                                        Once User Enter the WooCommerce Template IDs It will create the Product
+                                        Queue and process it.
+                                    </li>
+                                    <li>
+                                        Please Enter WooCommerce product template ids with comma separated values
+                                        without any quotes.
+                                    </li>
+                                </ul>
+                            </p>
+                        </div>
+                        <div invisible="woocommerce_operation != 'import' or import_operations != 'import_order'">
+                            <p colspan="2" class="alert alert-info" role="alert">
+                                <h6>Notes: Import Order Process</h6>
+                                <ul>
+                                    <li>
+                                        To import Orders From WooCommerce Store Based on From and To Date, It will
+                                        create Order Queue inside odoo (Woo Connector->Process->Order Queue)
+                                    </li>
+                                    <li>
+                                        Queue Automatically Processed in Background Using Cron Job. User Can also
+                                        Process Manually By Click on Process Manually Button inside the Order Queue.
+                                    </li>
+                                    <li>
+                                        If any issue in Process of Order Queue We manage the Logs. Logs is Link with
+                                        Order Queue So You can Easily Check.
+                                    </li>
+                                </ul>
+                                <h6>Notes: Import Order By- Remote IDs</h6>
+                                <ul>
+                                    <li>
+                                        To import Order Based on Specify WooCommerce Order IDs Example of
+                                        Enter WooCommerce order IDs:
+                                        378, 377, 376, 347, 351, 355, 362
+                                    </li>
+                                    <li>
+                                        Once User Enter the WooCommerce Order IDs It will create the Order
+                                        Queue and process it.
+                                    </li>
+                                    <li>
+                                        Please Enter WooCommerce order ids with comma separated values
+                                        without any quotes.
+                                    </li>
+                                </ul>
+                            </p>
+                        </div>
+                    </div>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="instance_id"/>
+                                <field name="woocommerce_operation" widget="radio"/>
+                                <field name="import_operations" widget="radio"
+                                       invisible="woocommerce_operation != 'import'"/>
+                            </group>
+                            <group>
+                                <field name="import_order_specific_id_wise" widget="boolean_toggle"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_order'"/>
+
+                                <field name="import_order_date_wise" widget="boolean_toggle"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_order'"/>
+
+                                <field name="from_date_order" required="import_order_date_wise == True"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_order' or not import_order_date_wise"/>
+
+                                <field name="to_date_order" required="import_order_date_wise == True"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_order' or not import_order_date_wise"/>
+
+                                <field name="order_status_ids" required="import_order_date_wise == True"
+                                       widget="many2many_tags" create="0"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_order' or not import_order_date_wise"/>
+
+                                <field name="woocommerce_order_id" required="import_order_specific_id_wise == True"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_order' or not import_order_specific_id_wise"/>
+
+                                <!--                                &lt;!&ndash; Import Product fields &ndash;&gt;-->
+                                <field name="import_product_specific_id_wise" widget="boolean_toggle"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_product'"/>
+
+                                <field name="import_product_date_wise" widget="boolean_toggle"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_product'"/>
+
+                                <field name="from_date_product" required="import_product_date_wise == True"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_product' or not import_product_date_wise"/>
+
+                                <field name="to_date_product" required="import_product_date_wise == True"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_product' or not import_product_date_wise"/>
+
+                                <field name="woocommerce_product_ids" required="import_product_specific_id_wise == True"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_product' or not import_product_specific_id_wise"/>
+
+
+                                <!--                                Import Stock fields-->
+                                <field name="auto_validate_inventory_in_odoo"
+                                       invisible="woocommerce_operation != 'import' or import_operations != 'import_stock'"/>
+
+                            </group>
+                        </group>
+                        <footer>
+                            <button string="Execute" class="oe_highlight" type="object"
+                                    name="execute_process_of_woocommerce"/>
+                            <!--                            <button string="Cancel" class="oe_highlight" special="cancel"/>-->
+                        </footer>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="actions_woocommerce_operations" model="ir.actions.act_window">
+            <field name="name">WooCommerce Operations</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">woocommerce.operations</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="woocommerce_operations_form_view"/>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>
+
+
