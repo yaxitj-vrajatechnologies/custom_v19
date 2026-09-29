@@ -1,17 +1,38 @@
 # -*- coding: utf-8 -*-
 {
     # App information
-    "name": "Auto Create Sale Order Through MCP ",
+    "name": "Auto Create Sale Order Through MCP | AI Sale Order Automation",
     "category": "Sales",
     "version": "19.0.1.1.0",
     'sequence': 1,
-    "summary": """""",
+    "summary": """
+            Auto Create Sale Order Through MCP
+            ==================================
+            Upload a customer order in any format (photo, scanned or digital PDF, Excel/CSV, Outlook message or ODT) and let Claude AI turn it into a draft Odoo sale order.
+            
+            * Extracts customer, order reference, delivery date and ordered products from the document.
+            * Creates the draft sale order in Odoo through the MCP server, matching customers and products against live Odoo data.
+            * Never creates new products and never confirms the order.
+            * Supports customer-specific instructions, so each customer's order format and unit rules can be handled without changing the common prompts.
+            * Learns from manual corrections through reusable product mappings.
+            * Shows extracted lines, ignored lines and token usage for review.
+            
+            AI Sale Order Automation for Odoo
+            AI Sales Order Creator from Documents
+            Odoo AI Order Entry Automation
+            Odoo MCP Sale Order Automation
+            Auto Create Sale Order Through MCP
+            Odoo MCP PDF to Sale Order
+            Odoo MCP Excel Order Import with AI
+            14. Odoo MCP Handwritten Order Scanner
+
+    """,
 
     'license': 'OPL-1',
     'description': """""",
 
     # Dependencies
-    "depends": ["base","ai_app","sale","mail","vraja_ai","mcp_server"],
+    "depends": ["base", "ai_app", "sale", "mail", "vraja_ai", "mcp_server"],
 
     # Views
     "data": [
@@ -26,7 +47,7 @@
     ],
 
     "external_dependencies": {
-        "python": ["openpyxl","fitz"],
+        "python": ["openpyxl", "fitz"],
     },
 
     "assets": {
@@ -45,7 +66,7 @@
     'website': 'www.vrajatechnologies.com',
     'live_test_url': 'http://www.vrajatechnologies.com/contactus',
 
-    #Technical
+    # Technical
     'demo': [],
     'installable': True,
     'application': True,
