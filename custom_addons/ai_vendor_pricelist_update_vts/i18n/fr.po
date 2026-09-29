@@ -1,0 +1,1050 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ai_vendor_pricelist_update_vts
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e-20260128\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-22 09:58+0000\n"
+"PO-Revision-Date: 2026-09-22 09:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "%s API error (HTTP %s): %s"
+msgstr "Erreur API %s (HTTP %s) : %s"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_agent_id
+msgid "AI Agent"
+msgstr "Agent IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update__state__ai_done
+msgid "AI Analysis Done"
+msgstr "Analyse IA terminée"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__control_summary_html
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "AI Control Summary"
+msgstr "Résumé de contrôle IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update__state__error
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "AI Error"
+msgstr "Erreur IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.actions.act_window,name:ai_vendor_pricelist_update_vts.action_ai_prompt_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__ai_prompt
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__prompt
+#: model:ir.ui.menu,name:ai_vendor_pricelist_update_vts.menu_ai_prompt_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_ai_prompt_form_view
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "AI Prompt"
+msgstr "Prompt IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_response
+msgid "AI Response"
+msgstr "Réponse de l'IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_result_file
+msgid "AI Result File"
+msgstr "Fichier de résultat IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_result_filename
+msgid "AI Result Filename"
+msgstr "Nom du fichier de résultat IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_run_date
+msgid "AI Run Date"
+msgstr "Date d'exécution IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_total_tokens
+msgid "AI Total Tokens Used"
+msgstr "Total de jetons IA utilisés"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.actions.act_window,name:ai_vendor_pricelist_update_vts.action_vendor_pricelist_update
+#: model:ir.ui.menu,name:ai_vendor_pricelist_update_vts.menu_vendor_pricelist_update
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "AI Vendor Pricelist Update"
+msgstr "Mise à jour tarif fournisseur (IA)"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "AI analysis completed: %s matched, %s unmatched product line(s)."
+msgstr ""
+"Analyse IA terminée : %s ligne(s) de produit correspondante(s), %s sans "
+"correspondance."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "AI analysis failed: %s"
+msgstr "L'analyse IA a échoué : %s"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "AI analysis must complete successfully before applying changes."
+msgstr ""
+"L'analyse IA doit se terminer avec succès avant d'appliquer les "
+"modifications."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__unmatched_action
+msgid "Action"
+msgstr "Action"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'exception d'activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône du type d'activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.actions.act_window,help:ai_vendor_pricelist_update_vts.action_ai_prompt_vts
+msgid "Add the Prompt According to the Requirement"
+msgstr "Ajoutez le prompt selon le besoin"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Ai Response"
+msgstr "Réponse de l'IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update__state__applied
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Applied"
+msgstr "Appliqué"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__applied_date
+msgid "Applied On"
+msgstr "Appliqué le"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"Applied to Vendor Pricelist: %s updated, %s created, %s previous line(s) "
+"closed."
+msgstr ""
+"Appliqué au tarif fournisseur : %s mise(s) à jour, %s créée(s), %s ligne(s) "
+"précédente(s) clôturée(s)."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__apply_state
+msgid "Apply Result"
+msgstr "Résultat de l'application"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Apply to Vendor Pricelist"
+msgstr "Appliquer au tarif fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_product_supplierinfo__x_studio_autre_frais_achats
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__autre_frais
+msgid "Autre frais"
+msgstr "Autre frais"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Certain match | Unit: %s"
+msgstr "Correspondance certaine | Unité : %s"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__apply_state__closed_previous
+msgid "Closed Previous Line(s)"
+msgstr "Ligne(s) précédente(s) clôturée(s)"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__is_closure
+msgid "Closure Line"
+msgstr "Ligne de clôture"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__company_id
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__unmatched_action__create_new
+msgid "Create New Product"
+msgstr "Créer un nouveau produit"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.actions.act_window,help:ai_vendor_pricelist_update_vts.action_vendor_pricelist_update
+msgid "Create a new Vendor Pricelist AI Update"
+msgstr "Créer une nouvelle mise à jour tarif fournisseur (IA)"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__apply_state__created
+msgid "Created New Line"
+msgstr "Nouvelle ligne créée"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__create_uid
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__create_uid
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__create_date
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__create_date
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Current Vendor Pricelist"
+msgstr "Tarif fournisseur actuel"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__custom_pricelist_file
+msgid "Custom Pricelist File"
+msgstr "Fichier de tarif personnalisé"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__custom_pricelist_filename
+msgid "Custom Pricelist Filename"
+msgstr "Nom du fichier de tarif personnalisé"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__ai_prompt
+msgid ""
+"Default prompt used for the AI analysis. Review or edit it before running "
+"the analysis — your changes will be sent to the AI."
+msgstr ""
+"Prompt par défaut utilisé pour l'analyse IA. Vérifiez-le ou modifiez-le "
+"avant de lancer l'analyse — vos modifications seront envoyées à l'IA."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__discount
+msgid "Discount (%)"
+msgstr "Remise (%)"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__display_name
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_product_supplierinfo__display_name
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__display_name
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__date_end
+msgid "End Date"
+msgstr "Date de fin"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Error"
+msgstr "Erreur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__error_message
+msgid "Error Details"
+msgstr "Détails de l'erreur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__supplierinfo_id
+msgid ""
+"Existing Vendor Pricelist line this row was matched against, used to resolve"
+" the Odoo product."
+msgstr ""
+"Ligne de tarif fournisseur existante à laquelle cette ligne a été associée, "
+"utilisée pour résoudre le produit Odoo."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Field"
+msgstr "Champ"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Files"
+msgstr "Fichiers"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, ex. fa-tasks"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__product_id
+msgid ""
+"For unmatched lines: the product selected by the user, either to map this "
+"line to (Map with Existing) or to duplicate (Create New Product)."
+msgstr ""
+"Pour les lignes sans correspondance : le produit sélectionné par "
+"l'utilisateur, soit pour y associer cette ligne (Associer à un produit "
+"existant), soit pour le dupliquer (Créer un nouveau produit)."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Generate Pricelist File"
+msgstr "Générer le fichier tarif"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__generated_date
+msgid "Generated On"
+msgstr "Généré le"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__id
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_product_supplierinfo__id
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__id
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages nécessitent votre attention."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_has_error
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Information"
+msgstr "Informations"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__write_uid
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__write_uid
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_ai_prompt_vts__write_date
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__write_date
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__delay
+msgid "Lead Time"
+msgstr "Délai"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Log"
+msgstr "Journal"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__unmatched_action__map_existing
+msgid "Map with Existing"
+msgstr "Associer à un produit existant"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__matched_count
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__matched
+msgid "Matched"
+msgstr "Correspondant"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__supplierinfo_id
+msgid "Matched Pricelist Line"
+msgstr "Ligne de tarif correspondante"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur de livraison du message"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Date limite de la prochaine activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"No AI Prompt set on this record. Please enter the required prompt "
+"instruction for AI"
+msgstr ""
+"Aucun Prompt IA défini sur cet enregistrement. Veuillez saisir l'instruction"
+" de prompt requise pour l'IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "No CONTROL sheet found in the AI result file."
+msgstr "Aucune feuille CONTROL trouvée dans le fichier de résultat IA."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "No OpenAI API Key configured. Set it in Settings > AI."
+msgstr "Aucune clé API OpenAI configurée. Définissez-la dans Paramètres > IA."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "No control data found in the AI result file."
+msgstr "Aucune donnée de contrôle trouvée dans le fichier de résultat IA."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_product_supplierinfo__x_studio_note_tarif_achat
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__note
+msgid "Note"
+msgstr "Note"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"Notes synced from the custom pricelist file: %s pricelist line(s) updated."
+msgstr ""
+"Notes synchronisées depuis le fichier de tarif personnalisé : %s ligne(s) de"
+" tarif mise(s) à jour."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec erreur de livraison"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "OpenAI (file download)"
+msgstr "OpenAI (téléchargement du fichier)"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "OpenAI (file upload)"
+msgstr "OpenAI (téléversement du fichier)"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "OpenAI API Key is not configured."
+msgstr "La clé API OpenAI n'est pas configurée."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_product_supplierinfo__x_studio_autre_frais_achats
+msgid "Other/additional purchase fees associated with this vendor price line."
+msgstr "Autres frais d'achat associés à cette ligne de prix fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__apply_state__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Please generate the Vendor Pricelist file first."
+msgstr "Veuillez d'abord générer le fichier tarif fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Please select a Vendor first."
+msgstr "Veuillez d'abord sélectionner un fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Please upload the vendor's returned price file first."
+msgstr ""
+"Veuillez d'abord téléverser le fichier de prix renvoyé par le fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update__state__file_generated
+msgid "Pricelist File Generated"
+msgstr "Fichier tarif généré"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__pricelist_filename
+msgid "Pricelist Filename"
+msgstr "Nom du fichier tarif"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__pricelist_line_count
+msgid "Pricelist Lines"
+msgstr "Lignes du tarif"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.ui.menu,name:ai_vendor_pricelist_update_vts.menu_vendor_pricelist_root
+msgid "Pricelist Management"
+msgstr "Gestion des tarifs"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__product_tmpl_id
+msgid "Product"
+msgstr "Produit"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__line_ids
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Product Matching"
+msgstr "Correspondance des produits"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__product_name
+msgid "Product Name"
+msgstr "Nom du produit"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__product_id
+msgid "Product Variant"
+msgstr "Variante de produit"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__vendor_product_code
+msgid ""
+"Product code used to match against the existing Vendor Pricelist lines "
+"(product.supplierinfo product_code) for this vendor."
+msgstr ""
+"Code produit utilisé pour établir une correspondance avec les lignes de "
+"tarif fournisseur existantes (product_code de product.supplierinfo) pour ce "
+"fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__prompt
+msgid ""
+"Prompt sent to the AI for this record. Pre-filled from the default AI Prompt"
+" (Pricelist Management > AI Prompt) when the record is created - editing it "
+"here only changes this record, it never updates the default AI Prompt."
+msgstr ""
+"Prompt envoyé à l'IA pour cet enregistrement. Pré-rempli à partir du Prompt "
+"IA par défaut (Gestion des tarifs fournisseurs > Prompt IA) lors de la "
+"création de l'enregistrement - le modifier ici ne change que cet "
+"enregistrement, cela ne met jamais à jour le Prompt IA par défaut."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_product_supplierinfo__x_studio_note_tarif_achat
+msgid "Purchase price note associated with this vendor price line."
+msgstr "Note de prix d'achat associée à cette ligne de tarif fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__quantity
+msgid "Quantity"
+msgstr "Quantité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__vendor_line_reference
+msgid ""
+"Raw text/code/name from the vendor file line, kept for unmatched lines."
+msgstr ""
+"Texte/code/nom brut de la ligne du fichier fournisseur, conservé pour les "
+"lignes sans correspondance."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Re-run AI Analysis"
+msgstr "Relancer l'analyse IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__control_summary_html
+msgid "Readable summary of the CONTROL sheet from the AI result file."
+msgstr "Résumé lisible de la feuille CONTROL du fichier de résultat IA."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__match_reason
+msgid "Reason / AI Note"
+msgstr "Raison / Note IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__reference_id
+msgid "Reference"
+msgstr "Référence"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Reset to Draft"
+msgstr "Remettre en brouillon"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__applied_supplierinfo_id
+msgid "Resulting Pricelist Line"
+msgstr "Ligne de tarif résultante"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Run AI Analysis"
+msgstr "Lancer l'analyse IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur de livraison SMS"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Select a product..."
+msgstr "Sélectionnez un produit..."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.actions.act_window,help:ai_vendor_pricelist_update_vts.action_vendor_pricelist_update
+msgid ""
+"Select a vendor, generate their current pricelist file, upload the price file\n"
+"                they sent back, and let AI match and extract the new prices."
+msgstr ""
+"Sélectionnez un fournisseur, générez son fichier tarif actuel, téléversez le fichier de\n"
+"                prix qu'il a renvoyé, puis laissez l'IA faire correspondre et extraire les nouveaux prix."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Select an Action and a Product for at least one unmatched line first."
+msgstr ""
+"Sélectionnez d'abord une action et un produit pour au moins une ligne sans "
+"correspondance."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__apply_state__skipped
+msgid "Skipped"
+msgstr "Ignoré"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__date_start
+msgid "Start Date"
+msgstr "Date de début"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__state
+msgid "Status"
+msgstr "Statut"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifié : activités futures."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model,name:ai_vendor_pricelist_update_vts.model_product_supplierinfo
+msgid "Supplier Pricelist"
+msgstr "Liste de prix du fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"The \"openpyxl\" python library is required to generate the pricelist file."
+msgstr ""
+"La bibliothèque Python « openpyxl » est requise pour générer le fichier "
+"tarif."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "The \"openpyxl\" python library is required to read the AI result file."
+msgstr ""
+"La bibliothèque Python « openpyxl » est requise pour lire le fichier de "
+"résultat IA."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "The AI did not return a generated file. Response text: %s"
+msgstr "L'IA n'a pas renvoyé de fichier généré. Texte de la réponse : %s"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "The AI-generated file is empty."
+msgstr "Le fichier généré par l'IA est vide."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "The CONTROL sheet is empty."
+msgstr "La feuille CONTROL est vide."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__ai_agent_id
+msgid ""
+"The Odoo AI Agent whose configured LLM Model will be used for this analysis."
+msgstr ""
+"L'Agent IA Odoo dont le modèle LLM configuré sera utilisé pour cette "
+"analyse."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"The custom pricelist file must contain the \"Product Template\" and \"Note\""
+" columns."
+msgstr ""
+"Le fichier de tarif personnalisé doit contenir les colonnes « Modèle de "
+"produit » et « Note »."
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"These lines are missing a Start Date, required to update the Vendor "
+"Pricelist: %s"
+msgstr ""
+"Ces lignes n'ont pas de date de début, requise pour mettre à jour le tarif "
+"fournisseur : %s"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid ""
+"This will create/update Vendor Pricelist lines for the matched products, and"
+" for any unmatched product rows where you've set an Action and a Product. "
+"Continue?"
+msgstr ""
+"Ceci va créer/mettre à jour les lignes de tarif fournisseur pour les "
+"produits correspondants, ainsi que pour les lignes sans correspondance pour "
+"lesquelles vous avez défini une Action et un Produit. Continuer ?"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__use_custom_pricelist_file
+msgid ""
+"Tick to upload your own pricelist file. It is used instead of the auto-"
+"generated file for the AI analysis, and the changes made to its Note column "
+"are copied to the matching Vendor Pricelist lines."
+msgstr ""
+"Cochez pour importer votre propre fichier de tarif. Il est utilisé à la "
+"place du fichier généré automatiquement pour l'analyse IA, et les "
+"modifications apportées à sa colonne Note sont copiées vers les lignes "
+"correspondantes du tarif fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_product_supplierinfo__x_studio_cout_transport_achat
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__transport_cost
+msgid "Transport"
+msgstr "Transport"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_product_supplierinfo__x_studio_cout_transport_achat
+msgid "Transport cost associated with this vendor price line."
+msgstr "Coût de transport associé à cette ligne de prix fournisseur."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__is_closure
+msgid ""
+"True when this row represents an existing price being retired (the AI "
+"returned an id for it). False for new/current price rows."
+msgstr ""
+"Vrai lorsque cette ligne représente un prix existant qui est retiré (l'IA a "
+"renvoyé un id pour celui-ci). Faux pour les lignes de prix "
+"nouvelles/actuelles."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité d'exception sur l'enregistrement."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__uom_id
+msgid "Unit"
+msgstr "Unité"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__price
+msgid "Unit Price"
+msgstr "Prix unitaire"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__unmatched_count
+msgid "Unmatched"
+msgstr "Sans correspondance"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Unmatched / needs review | Unit: %s"
+msgstr "Sans correspondance / à vérifier | Unité : %s"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__unmatched_line_ids
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Unmatched Products"
+msgstr "Produits sans correspondance"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid ""
+"Unmatched products resolved: %s updated, %s created, %s previous line(s) "
+"closed."
+msgstr ""
+"Produits sans correspondance résolus : %s mis à jour, %s créé(s), %s "
+"ancienne(s) ligne(s) clôturée(s)."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__update_id
+msgid "Update"
+msgstr "Mise à jour"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields.selection,name:ai_vendor_pricelist_update_vts.selection__vendor_pricelist_update_line__apply_state__updated
+msgid "Updated Existing Line"
+msgstr "Ligne existante mise à jour"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid ""
+"Use <strong>Action</strong> to resolve each row: choose\n"
+"                                <strong>Map with Existing</strong>\n"
+"                                to reuse an already-existing\n"
+"                                product as-it-is, or\n"
+"                                <strong>Create New Product</strong>\n"
+"                                to duplicate the selected\n"
+"                                existing product, renamed to this row's Product Name. Once <strong>Action</strong> and\n"
+"                                <strong>Product</strong>\n"
+"                                are set, clicking <strong>Apply to Vendor Pricelist</strong> will\n"
+"                                create/update the Vendor Pricelist line for it."
+msgstr ""
+"Utilisez <strong>Action</strong> pour résoudre chaque ligne : choisissez\n"
+"                                <strong>Faire correspondre à l'existant</strong>\n"
+"                                pour réutiliser un produit déjà\n"
+"                                existant tel quel, ou\n"
+"                                <strong>Créer un nouveau produit</strong>\n"
+"                                pour dupliquer le produit\n"
+"                                existant sélectionné, renommé avec le nom de produit de cette ligne. Une fois <strong>Action</strong> et\n"
+"                                <strong>Produit</strong>\n"
+"                                définis, cliquer sur <strong>Appliquer au tarif fournisseur</strong>\n"
+"                                créera/mettra à jour la ligne du tarif fournisseur correspondante."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__use_custom_pricelist_file
+msgid "Use Custom Pricelist File"
+msgstr "Utiliser un fichier de tarif personnalisé"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Value"
+msgstr "Valeur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__vendor_id
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__vendor_id
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "Vendor"
+msgstr "Fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__vendor_filename
+msgid "Vendor File Name"
+msgstr "Nom du fichier fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__vendor_line_reference
+msgid "Vendor File Reference"
+msgstr "Référence du fichier fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model,name:ai_vendor_pricelist_update_vts.model_vendor_pricelist_update
+msgid "Vendor Pricelist AI Update"
+msgstr "Mise à jour tarif fournisseur (IA)"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model,name:ai_vendor_pricelist_update_vts.model_vendor_pricelist_update_line
+msgid "Vendor Pricelist AI Update - Product Match Line"
+msgstr "Mise à jour tarif fournisseur (IA) - Ligne de correspondance produit"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Vendor Pricelist AI Update: AI analysis failed"
+msgstr "Mise à jour tarif fournisseur (IA) : l'analyse IA a échoué"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_list
+msgid "Vendor Pricelist AI Updates"
+msgstr "Mises à jour tarif fournisseur (IA)"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__pricelist_file
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__vendor_file
+msgid "Vendor Pricelist File"
+msgstr "Fichier tarif fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "Vendor Pricelist file generated with %s line(s) for %s."
+msgstr "Fichier de tarif fournisseur généré avec %s ligne(s) pour %s."
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update_line__vendor_product_code
+msgid "Vendor Product Code"
+msgstr "Code produit fournisseur"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,field_description:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model.fields,help:ai_vendor_pricelist_update_vts.field_vendor_pricelist_update__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model:ir.model,name:ai_vendor_pricelist_update_vts.model_ai_prompt_vts
+msgid "ai.prompt.vts"
+msgstr "Prompt IA"
+
+#. module: ai_vendor_pricelist_update_vts
+#: model_terms:ir.ui.view,arch_db:ai_vendor_pricelist_update_vts.view_vendor_pricelist_update_form
+msgid "e.g. Q3 2026 Price Update"
+msgstr "ex. Mise à jour des prix T3 2026"
+
+#. module: ai_vendor_pricelist_update_vts
+#. odoo-python
+#: code:addons/ai_vendor_pricelist_update_vts/models/vendor_pricelist_update.py:0
+msgid "not specified"
+msgstr "non spécifié"

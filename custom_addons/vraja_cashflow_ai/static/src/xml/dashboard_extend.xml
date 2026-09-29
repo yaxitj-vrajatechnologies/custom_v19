@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Inherit the common dashboard template from vraja_ai -->
+    <t t-name="vraja_cashflow_ai.base_dashboard_extend" t-inherit="vraja_ai_dashboard_template" t-inherit-mode="extension">
+        <xpath expr="//div[@id='dashboard_template_common_app_vts']" position="inside">
+            <t t-if="state.store === 'cashflow'">
+                <VrajaCashflowDashboard action="props.action" />
+            </t>
+        </xpath>
+    </t>
+
+</templates>

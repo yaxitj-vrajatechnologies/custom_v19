@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="print_report_copies.ReportCopiesDialog">
+        <Dialog size="'sm'" title="props.title">
+            <div class="mb-2">
+                <label class="form-label fw-bold" for="report_copies_input">Number of copies</label>
+                <input id="report_copies_input"
+                       t-ref="copiesInput"
+                       type="number"
+                       class="form-control"
+                       min="1"
+                       step="1"
+                       t-att-max="props.maxCopies"
+                       t-model.number="state.copies"
+                       t-on-keydown="onKeydown"/>
+                <div class="form-text">
+                    All copies are put in one PDF (maximum <t t-esc="props.maxCopies"/>).
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-att-disabled="!isValid" t-on-click="onConfirm">
+                    <i class="fa fa-print me-1"/>Print
+                </button>
+                <button class="btn btn-secondary" t-on-click="onCancel">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
