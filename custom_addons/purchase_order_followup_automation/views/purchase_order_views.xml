@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_vendor_followup" model="ir.ui.view">
+        <field name="name">purchase.order.form.vendor.followup</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <button name="action_send_vendor_followup" type="object"
+                        string="Send Vendor Follow-Up" class="btn-secondary"
+                        invisible="state != 'purchase' or followup_sent_date or not followup_enabled"/>
+            </xpath>
+            <xpath expr="//form/sheet" position="inside">
+                <group string="Vendor Follow-Up" name="vendor_followup_group">
+                    <group>
+                        <field name="followup_enabled"/>
+                        <field name="followup_status" widget="badge"/>
+                    </group>
+                    <group>
+                        <field name="followup_sent_date"/>
+                        <field name="followup_reply_date"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="purchase_order_tree_vendor_followup" model="ir.ui.view">
+        <field name="name">purchase.order.list.vendor.followup</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="followup_status" optional="show"/>
+                <field name="followup_sent_date" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

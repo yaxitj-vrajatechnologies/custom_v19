@@ -55,15 +55,15 @@
                     <div style="width:100%; box-sizing:border-box; margin:0 auto 10px auto;">
                         <p
                             style="color:#355486; font-size:16px; line-height:1.65; margin:0; box-sizing:border-box; text-align:justify; width:100%;">
-                            Cashflow AI is an advanced Odoo module developed by Vraja Technologies that brings CFO-level financial intelligence directly into your Odoo backend. It connects to the OpenAI (ChatGPT) API to analyse your real-time Accounts Receivable (AR), Accounts Payable (AP), bank balances, expense pipelines, and sales/purchase order pipelines — then delivers actionable insights, liquidity scoring, cash runway forecasts, and a full executive summary.
+                            Cashflow AI is an advanced Odoo module developed by Vraja Technologies that brings CFO-level financial intelligence directly into your Odoo backend. It connects to the OpenAI (ChatGPT), Claude (Anthropic), Google Gemini to analyse your real-time Accounts Receivable (AR), Accounts Payable (AP), bank balances, expense pipelines, and sales/purchase order pipelines — then delivers actionable insights, liquidity scoring, cash runway forecasts, and a full executive summary.
                         </p>
                         <p style="color:#355486; font-size:16px; line-height:1.65; margin:0; box-sizing:border-box; text-align:justify; width:100%; "
                             class="mt-3">
-                            The module is built on top of the Vraja AI common platform (vraja_ai) and the Odoo account module. It uses a token-optimised CSV approach to minimise OpenAI API costs while maximising the quality of AI-generated intelligence.
+                            The module is built on top of the Vraja AI common platform (vraja_ai) and the Odoo account module. It uses a token-optimised CSV approach to minimise API costs while maximising the quality of AI-generated intelligence.
                         </p>
                         <p style="color:#355486; font-size:16px; line-height:1.65; margin:0; box-sizing:border-box; text-align:justify; width:100%; "
                             class="mt-3">
-                            Stop guessing about your cash position. Cashflow AI connects to your Odoo accounting data and uses ChatGPT to deliver instant CFO-level insights.
+                            Stop guessing about your cash position. Cashflow AI connects to your Odoo accounting data and uses AI to deliver instant CFO-level insights.
                         </p>
                     </div>
 
@@ -77,14 +77,14 @@
                                 Request</span>
                         </a>
 
-                        <!-- <a href="https://www.youtube.com/watch?v=5K1zje3ycDU" target="_blank" rel="noopener"
+                        <a href="https://youtu.be/rqKFJomc32w" target="_blank" rel="noopener"
                             style="display:inline-block; background-color:#b91c3b !important; border-radius:16px;color:#ffffff !important; font-size:16px; font-weight:800; min-height:60px; padding:0 18px; text-decoration:none !important; box-sizing:border-box; width:280px; max-width:100%; margin:8px; text-align:center; vertical-align:top; overflow:hidden; line-height:60px; white-space:nowrap;">
                             <i class="fa fa-youtube-play"
                                 style="font-family:FontAwesome !important; color:#ffffff; font-size:26px; line-height:1; vertical-align:middle; margin-right:10px;"></i>
                             <span
                                 style="display:inline-block; color:#ffffff !important; line-height:1.25; vertical-align:middle; white-space:normal;">Watch
                                 on YouTube</span>
-                        </a> -->
+                        </a>
 
                         <a href="#TrendingApps"
                             style="display:inline-block; background-color:#eff6ff !important; border:1px solid rgba(147,197,253,0.55); border-radius:16px; color:#1d4ed8 !important; font-size:16px; font-weight:800; min-height:60px; padding:0 18px; text-decoration:none !important; box-sizing:border-box; width:280px; max-width:100%; margin:8px; text-align:center; vertical-align:top; overflow:hidden; line-height:60px; white-space:nowrap;">
@@ -553,7 +553,7 @@
                                                     AI-Powered Cashflow Analysis
                                                 </h4>
                                                 <h6>
-                                                    The module's core feature is its AI analysis engine. it collects financial data from multiple Odoo models, serialises it into a compact CSV payload, sends it to the OpenAI GPT model via the API, and parses the structured JSON response back into the Odoo database.
+                                                    The module's core feature is its AI analysis engine. it collects financial data from multiple Odoo models, serialises it into a compact CSV payload, sends it to the AI via the API, and parses the structured JSON response back into the Odoo database.
                                                 </h6>
                                             </td>
                                         </tr>
@@ -575,7 +575,7 @@
                                                     AI KPI Dashboard
                                                 </h4>
                                                 <h6>
-                                                    Once analysis is complete, the results are displayed on an interactive OWL-based dashboard inside the Dashboard panel.
+                                                    Once analysis is complete, the results are displayed on an interactive dashboard inside the Dashboard panel.
                                                 </h6>
                                             </td>
                                         </tr>
@@ -693,7 +693,7 @@
                                     </table>
                                 </div>
 
-                                <div style="padding:13px 10px; border-bottom:1px solid #e8eef7; box-sizing:border-box;">
+                                <div style="padding:13px 10px; box-sizing:border-box;">
                                     <table
                                         style="width:100%; border-collapse:collapse; border-spacing:0; box-sizing:border-box;">
                                         <tr>
@@ -709,28 +709,6 @@
                                                 </h4>
                                                 <h6>
                                                     Every analysis run — successful or failed — is recorded in the Vraja AI Log. The log captures token usage (prompt, completion, and total tokens), the LLM model used, financial snapshot at the time of the run, and the full executive summary or error message. Logs can be viewed directly from the Dashboard card's Log button.
-                                                </h6>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </div>
-
-                                <div style="padding:13px 10px; box-sizing:border-box;">
-                                    <table
-                                        style="width:100%; border-collapse:collapse; border-spacing:0; box-sizing:border-box;">
-                                        <tr>
-                                            <td
-                                                style="width:42px; vertical-align:middle; padding:0 12px 0 0; box-sizing:border-box;">
-                                                <i class="fa fa-chevron-circle-right"
-                                                    style="font-family:FontAwesome !important; color:#2563eb; font-size:clamp(20px, 5vw, 24px); line-height:1;"></i>
-                                            </td>
-                                            <td style="vertical-align:middle; padding:0; box-sizing:border-box;">
-                                                <h4
-                                                    style="color:#123d73; font-size:clamp(13px, 3.5vw, 16px); font-weight:900; line-height:1.35; margin:0; box-sizing:border-box;">
-                                                    Generate Cashflow Intelligence Wizard
-                                                </h4>
-                                                <h6>
-                                                    When a Cashflow AI card is first opened with no existing analysis, a wizard is presented to let the user choose the analysis date range. The default date range is the current month plus the two preceding months. Once confirmed, the wizard triggers the analysis and opens the populated dashboard automatically.
                                                 </h6>
                                             </td>
                                         </tr>
@@ -792,7 +770,7 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                     <span
                                         style="background-color:#fff4e8; color:#d6863a; border-radius:999px; display:inline-block; font-size:12px; font-weight:900; padding:6px 11px; margin-right:8px; box-sizing:border-box;">04</span>
                                     Open the Cashflow AI Card<br/>
-                                    Click the Review button on the Cashflow AI card. If no analysis has been generated yet, the Generate Cashflow Intelligence wizard will automatically open.
+                                    Click the Review button on the Cashflow AI card. If no analysis has been generated yet, the Generate Cashflow Intelligence pop-up will automatically open.
                                 </p>
                                 <img src="3.png" class="img img-fluid"
                                     style="border-radius:16px; box-shadow:0 14px 34px rgba(15,23,42,0.10); margin:0; box-sizing:border-box;">
@@ -804,8 +782,10 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                     style="color:#123d73; font-size:clamp(13px, 3.4vw, 17px); line-height:1.35; font-weight:900; margin:0 0 14px; box-sizing:border-box;">
                                     <span
                                         style="background-color:#fff0f3; color:#b91c3b; border-radius:999px; display:inline-block; font-size:12px; font-weight:900; padding:6px 11px; margin-right:8px; box-sizing:border-box;">05</span>
-                                    Generate Cashflow Intelligence Wizard<br/>
-                                    The wizard presents two date fields: From Date and To Date. The defaults are automatically set to the start of three months ago through today, giving a broad financial picture.<br/>
+                                    Generate Cashflow Intelligence pop-up<br/>
+                                    The pop-up presents two date fields: From Date and To Date. The defaults are automatically set to the start of two months ago through today, giving a broad financial picture.<br/>
+                                    You can also select the Odoo company for which you want to perform the analysis.<br/>
+                                    Additionally, you can provide any extra information, context, or specific instructions for the AI to consider during the analysis.<br/>
                                     Click Generate Dashboard. The system will collect all financial data, send it to the AI, and open the populated dashboard once the analysis is complete.
                                 </p>
                                 <img src="4.png" class="img img-fluid"
@@ -821,13 +801,12 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                     Review the Dashboard<br/>
                                     for example, Overdue AR and Overdue AP are highlighted in red when significant, while the Liquidity Score badge is green (Healthy), amber (Caution), or red (Critical).
                                     <ul>
-                                        <li>Bank Balance — total liquid cash available right now.</li>
-                                        <li>Total AR and Overdue AR — receivables health.</li>
-                                        <li>Total AP and Overdue AP — payables urgency.</li>
                                         <li>Working Capital — net liquidity (Bank + AR − AP).</li>
-                                        <li>SO Pipeline and PO Pipeline — near-term order-based cash flows.</li>
+                                        <li>Bank Balance — total liquid cash available right now.</li>
                                         <li>Cash Runway — days until cash depletion at current burn.</li>
                                         <li>Liquidity Score and Status — composite AI health rating.</li>
+                                        <li>Total AR and Overdue AR — receivables health.</li>
+                                        <li>Total AP and Overdue AP — payables urgency.</li>
                                     </ul>
                                 </p>
                                 <img src="5.png" class="img img-fluid"
@@ -911,7 +890,7 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                         style="background-color:#eaf2ff; color:#2563eb; border-radius:999px; display:inline-block; font-size:12px; font-weight:900; padding:6px 11px; margin-right:8px; box-sizing:border-box;">12</span>
                                     Regenerate Analysis<br/>
                                     To run a fresh analysis (for example, after a week has passed or after new invoices have been posted), click the Generate Intelligence button on the dashboard.<br/>
-                                    Important: Regenerating analysis will consume OpenAI API tokens. Each run sends your financial data (as a compact CSV) to the OpenAI API. Token usage is logged in the AI Log for each run.
+                                    Important: Regenerating analysis will consume AI API tokens. Each run sends your financial data (as a compact CSV) to the AI API. Token usage is logged in the AI Log for each run.
                                 </p>
                                 <img src="11.png" class="img img-fluid"
                                     style="border-radius:16px; box-shadow:0 14px 34px rgba(15,23,42,0.10); margin:0; box-sizing:border-box;">
@@ -1014,38 +993,11 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                         <td style="vertical-align:top; padding:0; box-sizing:border-box;">
                                             <h4
                                                 style="color:#123d73; font-size:16px; font-weight:900; line-height:1.4; margin:0 0 8px; box-sizing:border-box;">
-                                                Does the analysis consume a lot of OpenAI tokens?
+                                                Does the analysis consume a lot of AI tokens?
                                             </h4>
                                             <p
                                                 style="color:#526b96; font-size:13px; line-height:1.6; margin:0; box-sizing:border-box;">
                                                 No. The module uses a token-optimised approach — financial data is serialised into a compact format rather than verbose JSON. Token usage is logged in the AI Log for each run for you reference.
-                                            </p>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-
-                            <div
-                                style="background-color:#ffffff; border:1px solid #dfeaf7; border-radius:18px; padding:18px 18px 18px 22px; margin-bottom:14px; box-sizing:border-box;">
-                                <table
-                                    style="width:100%; border-collapse:collapse; border-spacing:0; box-sizing:border-box;">
-                                    <tr>
-                                        <td
-                                            style="width:52px; vertical-align:top; padding:0 14px 0 0; box-sizing:border-box;">
-                                            <div
-                                                style="background-color:#fff4e8; color:#d6863a; border-radius:16px; width:42px; height:42px; line-height:42px; text-align:center; box-sizing:border-box;">
-                                                <i class="fa fa-comments-o"
-                                                    style="font-family:FontAwesome !important; font-size:20px; vertical-align:middle;"></i>
-                                            </div>
-                                        </td>
-                                        <td style="vertical-align:top; padding:0; box-sizing:border-box;">
-                                            <h4
-                                                style="color:#123d73; font-size:16px; font-weight:900; line-height:1.4; margin:0 0 8px; box-sizing:border-box;">
-                                                Can I use any OpenAI model?
-                                            </h4>
-                                            <p
-                                                style="color:#526b96; font-size:13px; line-height:1.6; margin:0; box-sizing:border-box;">
-                                                The model is configurable in the Vraja AI Configuration. The module defaults to the latest available model configured in vraja ai config.
                                             </p>
                                         </td>
                                     </tr>
@@ -1207,7 +1159,7 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                             </h4>
                                             <p
                                                 style="color:#526b96; font-size:13px; line-height:1.6; margin:0; box-sizing:border-box;">
-                                                Every AI log record shows the Total Tokens Used for that particular run. You can refer to this figure to monitor your API consumption and plan your OpenAI usage accordingly.
+                                                Every AI log record shows the Total Tokens Used for that particular run. You can refer to this figure to monitor your API consumption and plan your AI usage accordingly.
                                             </p>
                                         </td>
                                     </tr>
@@ -1227,16 +1179,7 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                                                     style="font-family:FontAwesome !important; font-size:20px; vertical-align:middle;"></i>
                                             </div>
                                         </td>
-                                        <td style="vertical-align:top; padding:0; box-sizing:border-box;">
-                                            <h4
-                                                style="color:#123d73; font-size:16px; font-weight:900; line-height:1.4; margin:0 0 8px; box-sizing:border-box;">
-                                                Who is the point of contact for technical support or bug-related queries?
-                                            </h4>
-                                            <p
-                                                style="color:#526b96; font-size:13px; line-height:1.6; margin:0; box-sizing:border-box;">
-                                                You can reach us via support@vrajatechnologies.com
-                                            </p>
-                                        </td>
+
                                     </tr>
                                 </table>
                             </div>
@@ -1271,103 +1214,182 @@ Google Gemini — so you can choose the AI Provider that best fits your business
                         </div>
                     </div>
 
+
                     <!-- Support Tab -->
-                    <div class="tab-pane" id="vt_support" style="box-sizing:border-box;">
-                        <div
-                            style="background-color:#f8fbff; border:1px solid #dfeaf7; border-radius:22px; padding:22px; box-sizing:border-box;">
+                    <div class="tab-pane" id="vt_support" role="tabpanel" style="box-sizing:border-box;">
+                        <div style="background-color:#f8fbff;border:1px solid #dfeaf7;border-radius:22px;padding:22px;box-sizing:border-box;">
+                            <div style="background-color:#ffffff;border:1px solid #e4edf8;border-radius:22px;padding:22px;box-sizing:border-box;">
+                                <div style="width:100%;background-color:#f8fbf8;border:1px solid #d9e7d7;border-radius:22px;padding:26px 28px;margin-bottom:18px;box-sizing:border-box;">
+                                    <div class="d-none d-lg-block">
+                                        <table style="width:100%;border-collapse:collapse;border-spacing:0;box-sizing:border-box;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="width:108px;vertical-align:top;padding:0 20px 0 0;box-sizing:border-box;">
+                                                        <div style="width:82px;height:82px;line-height:82px;text-align:center;border-radius:25px;background-color:#eaf8e7;box-sizing:border-box;">
+                                                            <i class="fa fa-shield" style="font-family:FontAwesome!important;color:#169234;font-size:40px;vertical-align:middle;"></i>
+                                                        </div>
+                                                    </td>
+                                                    <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                        <h3 style="color:#123d73;font-size:27px;font-weight:900;line-height:1.2;margin:0 0 8px;box-sizing:border-box;">Included App Support</h3>
+                                                        <p style="color:#1d9a33;font-size:15px;font-weight:900;line-height:1.55;margin:0 0 12px;box-sizing:border-box;"><i class="fa fa-check-circle" style="font-family:FontAwesome!important;color:#169234;font-size:17px;margin-right:8px;"></i> 90 Days Complimentary Support for Supported Versions</p>
+                                                        <p style="color:#435676;font-size:14px;font-weight:500;line-height:1.8;margin:0;box-sizing:border-box;">If you encounter issues caused by the app itself, our team provides complimentary support for 90 days from the date of purchase for supported Odoo versions.</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="d-block d-lg-none" style="text-align:center;box-sizing:border-box;">
+                                        <div style="width:82px;height:82px;line-height:82px;text-align:center;border-radius:25px;background-color:#eaf8e7;margin:0 auto 16px;box-sizing:border-box;">
+                                            <i class="fa fa-shield" style="font-family:FontAwesome!important;color:#169234;font-size:40px;vertical-align:middle;"></i>
+                                        </div>
+                                        <h3 style="color:#123d73;font-size:24px;font-weight:900;line-height:1.25;margin:0 0 8px;box-sizing:border-box;">Included App Support</h3>
+                                        <p style="color:#1d9a33;font-size:15px;font-weight:900;line-height:1.55;margin:0 0 12px;box-sizing:border-box;"><i class="fa fa-check-circle" style="font-family:FontAwesome!important;color:#169234;font-size:17px;margin-right:6px;"></i> 90 Days Complimentary Support for Supported Versions</p>
+                                        <p style="color:#435676;font-size:14px;font-weight:500;line-height:1.8;margin:0;box-sizing:border-box;">If you encounter issues caused by the app itself, our team provides complimentary support for 90 days from the date of purchase for supported Odoo versions.</p>
+                                    </div>
+                                </div>
 
-                            <div
-                                style="background-color:#ffffff; border:1px solid #e4edf8; border-radius:22px; padding:22px; box-shadow:0 12px 30px rgba(15,23,42,0.07); box-sizing:border-box;">
+                                <div class="row" style="margin:0 -8px;box-sizing:border-box;">
+                                    <div class="col-12 col-lg-4" style="padding:8px;box-sizing:border-box;">
+                                        <div style="width:100%;background-color:#ffffff;border:1px solid #dfe6ef;border-radius:20px;padding:22px;box-sizing:border-box;">
+                                            <table style="width:100%;height:310px;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                            <div class="d-none d-lg-block">
+                                                                <table style="width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td style="width:94px;vertical-align:top;padding:0 16px 0 0;box-sizing:border-box;">
+                                                                                <div style="width:74px;height:74px;line-height:74px;text-align:center;border-radius:50%;background-color:#edf2ff;box-sizing:border-box;">
+                                                                                    <img src="https://vrajatechnologies.com/wp-content/uploads/2026/08/customer_support_icon.svg" alt="Customer Support" style="display:inline-block;width:40px;max-width:40px;height:auto;vertical-align:middle;margin:0;box-sizing:border-box;">
+                                                                                </div>
+                                                                            </td>
+                                                                            <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                                                <h4 style="color:#123d73;font-size:21px;font-weight:900;line-height:1.25;margin:3px 0 12px;box-sizing:border-box;">Customer Support</h4>
+                                                                                <p style="color:#445775;font-size:14px;font-weight:600;line-height:1.82;margin:0;box-sizing:border-box;">Need help with installation, configuration, technical issues, or general questions about the module? Submit a support ticket through our dedicated support portal.</p>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                            <div class="d-block d-lg-none" style="text-align:center;box-sizing:border-box;">
+                                                                <div style="width:74px;height:74px;line-height:74px;text-align:center;border-radius:50%;background-color:#edf2ff;margin:0 auto 16px;box-sizing:border-box;">
+                                                                    <img src="https://vrajatechnologies.com/wp-content/uploads/2026/08/customer_support_icon.svg" alt="Customer Support" style="display:inline-block;width:40px;max-width:40px;height:auto;vertical-align:middle;margin:0;box-sizing:border-box;">
+                                                                </div>
+                                                                <h4 style="color:#123d73;font-size:21px;font-weight:900;line-height:1.25;margin:0 0 12px;box-sizing:border-box;">Customer Support</h4>
+                                                                <p style="color:#445775;font-size:14px;font-weight:600;line-height:1.82;margin:0 0 10px 0;box-sizing:border-box;">Need help with installation, configuration, technical issues, or general questions about the module? Submit a support ticket through our dedicated support portal.</p>
+                                                            </div>
 
-                                <table
-                                    style="width:100%; border-collapse:collapse; border-spacing:0; margin-bottom:14px; box-sizing:border-box;">
-                                    <tr>
-                                        <td
-                                            style="width:64px; vertical-align:top; padding:0 16px 0 0; box-sizing:border-box;">
-                                            <div
-                                                style="background-color:#eaf8e7; color:#138a27; border-radius:18px; height:56px; width:56px; line-height:56px; text-align:center; box-sizing:border-box;">
-                                                <i class="fa fa-wrench"
-                                                    style="font-family:FontAwesome !important; font-size:26px; vertical-align:middle;"></i>
-                                            </div>
-                                        </td>
-
-                                        <td style="vertical-align:top; padding:0; box-sizing:border-box;">
-                                            <h4
-                                                style="color:#123d73; font-size:22px; font-weight:900; line-height:1.25; margin:0 0 6px; box-sizing:border-box;">
-                                                Included App Support
-                                            </h4>
-
-                                            <p
-                                                style="color:#138a27; font-size:15px; font-weight:800; line-height:1.45; margin:0; box-sizing:border-box;">
-                                                No Time-Limit Support for Supported Versions
-                                            </p>
-                                        </td>
-                                    </tr>
-                                </table>
-
-                                <p
-                                    style="color:#526b96; font-size:14px; line-height:1.7; margin:0 0 18px; box-sizing:border-box;">
-                                    If you encounter any issues while using our app that are caused by the app itself,
-                                    we
-                                    offer complimentary support for 90 days from the date of purchase.
-                                </p>
-
-                                <div class="row" style="margin-left:-10px; margin-right:-10px; box-sizing:border-box;">
-
-                                    <div class="col-12 col-md-4" style="padding:10px; box-sizing:border-box;">
-                                        <div
-                                            style="background-color:#f8fbff; border:1px solid #dfeaf7; border-radius:18px; padding:18px; text-align:center; height:100%; box-sizing:border-box;">
-                                            <div
-                                                style="background-color:#eaf2ff; color:#2563eb; border-radius:16px; height:54px; width:54px; line-height:54px; text-align:center; margin:0 auto 12px; box-sizing:border-box;">
-                                                <i class="fa fa-envelope"
-                                                    style="font-family:FontAwesome !important; font-size:24px; vertical-align:middle;"></i>
-                                            </div>
-                                            <h5
-                                                style="color:#123d73; font-size:15px; font-weight:900; margin:0 0 8px; box-sizing:border-box;">
-                                                Email Us</h5>
-                                            <a href="mailto:support@vrajatechnologies.com"
-                                                style="color:#2563eb !important; font-size:13px; font-weight:800; text-decoration:none !important; word-break:break-word;">
-                                                support@vrajatechnologies.com
-                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="vertical-align:bottom;padding:0;box-sizing:border-box;">
+                                                            <div style="width:100%;border-top:1px solid #e5eaf2;padding-top:14px;text-align:center;box-sizing:border-box;">
+                                                                <div style="color:#64748b;font-size:11px;font-weight:900;line-height:1.4;text-transform:uppercase;text-align:center;margin:0 0 10px;box-sizing:border-box;">Support Portal</div>
+                                                                <a href="https://vrajatechnologies.com/helpdesk" target="_blank" rel="noopener" style="display:block;width:100%;background-color:#f5f8ff;border:1px solid #9fc1ff;border-radius:11px;padding:11px 10px;color:#1d5fd1!important;text-decoration:none!important;font-size:12px;font-weight:900;line-height:1.5;text-align:center;box-sizing:border-box;word-break:break-word;"><i class="fa fa-link" style="font-family:FontAwesome!important;font-size:15px;margin-right:6px;vertical-align:middle;"></i> vrajatechnologies.com/helpdesk</a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
 
-                                    <div class="col-12 col-md-4" style="padding:10px; box-sizing:border-box;">
-                                        <div
-                                            style="background-color:#f8fbff; border:1px solid #dfeaf7; border-radius:18px; padding:18px; text-align:center; height:100%; box-sizing:border-box;">
-                                            <div
-                                                style="background-color:#eaf8e7; color:#138a27; border-radius:16px; height:54px; width:54px; line-height:54px; text-align:center; margin:0 auto 12px; box-sizing:border-box;">
-                                                <i class="fa fa-globe"
-                                                    style="font-family:FontAwesome !important; font-size:24px; vertical-align:middle;"></i>
-                                            </div>
-                                            <h5
-                                                style="color:#123d73; font-size:15px; font-weight:900; margin:0 0 8px; box-sizing:border-box;">
-                                                Contact Us</h5>
-                                            <a href="https://www.vrajatechnologies.com/contactus" target="_blank"
-                                                style="color:#138a27 !important; font-size:13px; font-weight:800; text-decoration:none !important; word-break:break-word;">
-                                                vrajatechnologies.com/contactus
-                                            </a>
+                                    <div class="col-12 col-lg-4" style="padding:8px;box-sizing:border-box;">
+                                        <div style="width:100%;background-color:#ffffff;border:1px solid #dfe6ef;border-radius:20px;padding:22px;box-sizing:border-box;">
+                                            <table style="width:100%;height:310px;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                            <div class="d-none d-lg-block">
+                                                                <table style="width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td style="width:94px;vertical-align:top;padding:0 16px 0 0;box-sizing:border-box;">
+                                                                                <div style="width:74px;height:74px;line-height:74px;text-align:center;border-radius:50%;background-color:#fff3e7;box-sizing:border-box;">
+                                                                                    <i class="fa fa-file-text-o" style="font-family:FontAwesome!important;color:#f07b00;font-size:35px;vertical-align:middle;"></i>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                                                <h4 style="color:#123d73;font-size:21px;font-weight:900;line-height:1.25;margin:3px 0 12px;box-sizing:border-box;">Support Policy</h4>
+                                                                                <p style="color:#445775;font-size:14px;font-weight:600;line-height:1.82;margin:0;box-sizing:border-box;">Review our support policy for complete information about support coverage, issue eligibility, exclusions, version compatibility, and other support conditions.</p>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                            <div class="d-block d-lg-none" style="text-align:center;box-sizing:border-box;">
+                                                                <div style="width:74px;height:74px;line-height:74px;text-align:center;border-radius:50%;background-color:#fff3e7;margin:0 auto 16px;box-sizing:border-box;">
+                                                                    <i class="fa fa-file-text-o" style="font-family:FontAwesome!important;color:#f07b00;font-size:35px;vertical-align:middle;"></i>
+                                                                </div>
+                                                                <h4 style="color:#123d73;font-size:21px;font-weight:900;line-height:1.25;margin:0 0 12px;box-sizing:border-box;">Support Policy</h4>
+                                                                <p style="color:#445775;font-size:14px;font-weight:600;line-height:1.82;margin:0 0 10px 0;box-sizing:border-box;">Review our support policy for complete information about support coverage, issue eligibility, exclusions, version compatibility, and other support conditions.</p>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="vertical-align:bottom;padding:0;box-sizing:border-box;">
+                                                            <div style="width:100%;border-top:1px solid #e5eaf2;padding-top:14px;text-align:center;box-sizing:border-box;">
+                                                                <div style="color:#64748b;font-size:11px;font-weight:900;line-height:1.4;text-transform:uppercase;text-align:center;margin:0 0 10px;box-sizing:border-box;">Support Policy</div>
+                                                                <a href="https://vrajatechnologies.com/support-policy" target="_blank" rel="noopener" style="display:block;width:100%;background-color:#fff9f2;border:1px solid #f2c487;border-radius:11px;padding:11px 10px;color:#d36c00!important;text-decoration:none!important;font-size:12px;font-weight:900;line-height:1.5;text-align:center;box-sizing:border-box;word-break:break-word;"><i class="fa fa-link" style="font-family:FontAwesome!important;font-size:15px;margin-right:6px;vertical-align:middle;"></i> vrajatechnologies.com/support-policy</a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
 
-                                    <div class="col-12 col-md-4" style="padding:10px; box-sizing:border-box;">
-                                        <div
-                                            style="background-color:#f8fbff; border:1px solid #dfeaf7; border-radius:18px; padding:18px; text-align:center; height:100%; box-sizing:border-box;">
-                                            <div
-                                                style="background-color:#fff4e8; color:#d6863a; border-radius:16px; height:54px; width:54px; line-height:54px; text-align:center; margin:0 auto 12px; box-sizing:border-box;">
-                                                <i class="fa fa-comments-o"
-                                                    style="font-family:FontAwesome !important; font-size:24px; vertical-align:middle;"></i>
-                                            </div>
-                                            <h5
-                                                style="color:#123d73; font-size:15px; font-weight:900; margin:0 0 8px; box-sizing:border-box;">
-                                                Support Policy</h5>
-                                            <a href="https://www.vrajatechnologies.com/support-policy" target="_blank"
-                                                style="color:#d6863a !important; font-size:13px; font-weight:800; text-decoration:none !important; word-break:break-word;">
-                                                vrajatechnologies.com/support-policy
-                                            </a>
+                                    <!-- Scan for Support -->
+                                    <div class="col-12 col-lg-4" style="padding:8px;box-sizing:border-box;">
+                                        <div style="width:100%;background-color:#ffffff;border:1px solid #dfe6ef;border-radius:20px;padding:22px;box-sizing:border-box;">
+                                            <table style="width:100%;height:310px;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                            <div class="d-none d-lg-block">
+                                                                <table style="width:100%;border-collapse:collapse;border-spacing:0;table-layout:fixed;box-sizing:border-box;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td style="width:94px;vertical-align:top;padding:0 16px 0 0;box-sizing:border-box;">
+                                                                                <div style="width:74px;height:74px;line-height:74px;text-align:center;border-radius:50%;background-color:#edf2ff;box-sizing:border-box;">
+                                                                                    <i class="fa fa-qrcode" style="font-family:FontAwesome!important;color:#135fe8;font-size:35px;vertical-align:middle;"></i>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td style="vertical-align:top;padding:0;box-sizing:border-box;">
+                                                                                <h4 style="color:#123d73;font-size:21px;font-weight:900;line-height:1.25;margin:3px 0 10px;box-sizing:border-box;">Scan for Support</h4>
+                                                                                <div style="margin:8px 0 0;text-align:left;box-sizing:border-box;">
+                                                                                    <img src="https://vrajatechnologies.com/wp-content/uploads/2026/08/vraja-helpdesk-qr.svg" alt="Vraja Technologies Support Portal QR Code" style="display:block;width:170px;max-width:100%;height:auto;border:1px solid #dfe6ef;border-radius:12px;margin:0;box-sizing:border-box;">
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                            <div class="d-block d-lg-none" style="text-align:center;box-sizing:border-box;">
+                                                                <div style="width:74px;height:74px;line-height:74px;text-align:center;border-radius:50%;background-color:#edf2ff;margin:0 auto 16px;box-sizing:border-box;">
+                                                                    <i class="fa fa-qrcode" style="font-family:FontAwesome!important;color:#135fe8;font-size:35px;vertical-align:middle;"></i>
+                                                                </div>
+                                                                <h4 style="color:#123d73;font-size:21px;font-weight:900;line-height:1.25;margin:0 0 12px;box-sizing:border-box;">Scan for Support</h4>
+                                                                <div style="width:100%;text-align:center;margin:0;box-sizing:border-box;">
+                                                                    <img src="https://vrajatechnologies.com/wp-content/uploads/2026/08/vraja-helpdesk-qr.svg" alt="Vraja Technologies Support Portal QR Code" style="display:block;width:150px;max-width:100%;height:auto;border:1px solid #dfe6ef;border-radius:12px;margin:0 auto;box-sizing:border-box;">
+                                                                </div>
+                                                            </div>
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="vertical-align:bottom;padding:0;box-sizing:border-box;">
+                                                            <div style="width:100%;border-top:1px solid #e5eaf2;padding-top:14px;text-align:center;box-sizing:border-box;">
+                                                                <div style="color:#64748b;font-size:11px;font-weight:900;line-height:1.4;text-transform:uppercase;text-align:center;margin:0 0 10px;box-sizing:border-box;">Support Portal</div>
+                                                                <a href="https://vrajatechnologies.com/helpdesk" target="_blank" rel="noopener" style="display:block;width:100%;background-color:#f5f8ff;border:1px solid #9fc1ff;border-radius:11px;padding:11px 10px;color:#1d5fd1!important;text-decoration:none!important;font-size:12px;font-weight:900;line-height:1.5;text-align:center;box-sizing:border-box;word-break:break-word;"><i class="fa fa-qrcode" style="font-family:FontAwesome!important;font-size:15px;margin-right:6px;vertical-align:middle;"></i> vrajatechnologies.com/helpdesk</a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
                         </div>

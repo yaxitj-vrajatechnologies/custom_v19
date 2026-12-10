@@ -71,31 +71,40 @@
                                     <tr>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Total Open Receivables (AR)</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600; color:#1a7f37;">
-                                            <span t-field="doc.total_ar" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.total_ar" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.total_ar" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
                                         </td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Total Open Payables (AP)</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600; color:#cf222e;">
-                                            <span t-field="doc.total_ap" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.total_ap" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.total_ap" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
                                         </td>
                                     </tr>
                                     <tr style="background:#fafafa;">
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Overdue Receivables</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600; color:#e3b341;">
-                                            <span t-field="doc.overdue_ar" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.overdue_ar" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.overdue_ar" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
                                         </td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Overdue Payables</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600; color:#e3b341;">
-                                            <span t-field="doc.overdue_ap" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.overdue_ap" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.overdue_ap" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
+
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Bank Balance (Cash on Hand)</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600;">
-                                            <span t-field="doc.cash_balance" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.cash_balance" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.cash_balance" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
+
                                         </td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Working Capital</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600;">
-                                            <span t-field="doc.working_capital" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.working_capital" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.working_capital" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
+
                                         </td>
                                     </tr>
                                     <tr style="background:#fafafa;">
@@ -109,17 +118,21 @@
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600;"><span t-field="doc.cash_runway_days"/> days</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">30-Day Net Cash Forecast</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600;">
-                                            <span t-field="doc.net_forecast_30d" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.net_forecast_30d" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.net_forecast_30d" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
+
                                         </td>
                                     </tr>
                                     <tr t-if="doc.so_pipeline or doc.po_pipeline or doc.expense_pipeline" style="background:#fafafa;">
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">SO Pipeline (Pending Invoice)</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600;">
-                                            <span t-field="doc.so_pipeline" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.so_pipeline" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.so_pipeline" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
                                         </td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; color:#57606a;">Pending Employee Expenses</td>
                                         <td style="padding:7px 10px; border:1px solid #d0d7de; text-align:right; font-weight:600; color:#e3b341;">
-                                            <span t-field="doc.expense_pipeline" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>
+<!--                                            <span t-field="doc.expense_pipeline" t-options='{"widget":"monetary","display_currency":user.company_id.currency_id}'/>-->
+                                            <span t-field="doc.expense_pipeline" t-options='{"widget":"monetary","display_currency":doc.company_id.currency_id}'/>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -154,8 +167,7 @@
                                     <t t-foreach="doc.get_ar_risks()" t-as="r">
                                         <tr>
                                             <td style="padding:6px 10px; border:1px solid #d0d7de; font-weight:600;"><t t-esc="r.get('name','')"/></td>
-                                            <td style="padding:6px 10px; border:1px solid #d0d7de; text-align:right; color:#cf222e;">$<t t-esc="'{:,.0f}'.format(r.get('amount', 0))"/></td>
-                                            <td style="padding:6px 10px; border:1px solid #d0d7de; text-align:center;"><t t-esc="r.get('days_overdue', 0)"/>d</td>
+                                            <td style="padding:6px 10px; border:1px solid #d0d7de; text-align:right; color:#cf222e;"><t t-esc="doc.company_id.currency_id.symbol or ''"/><t t-esc="'{:,.0f}'.format(r.get('amount', 0))"/></td>                                            <td style="padding:6px 10px; border:1px solid #d0d7de; text-align:center;"><t t-esc="r.get('days_overdue', 0)"/>d</td>
                                             <td style="padding:6px 10px; border:1px solid #d0d7de; text-align:center; font-weight:700;">
                                                 <t t-if="r.get('risk_level') == 'RED'"><span style="color:#cf222e;"><t t-esc="r.get('risk_level','')"/></span></t>
                                                 <t t-elif="r.get('risk_level') == 'AMBER'"><span style="color:#e3b341;"><t t-esc="r.get('risk_level','')"/></span></t>
@@ -200,7 +212,7 @@
 
                         <!-- ══ FOOTER DISCLAIMER ═════════════════════════════════ -->
                         <div style="margin-top:28px; padding-top:12px; border-top:1px solid #d0d7de; font-size:9px; color:#8c959f; text-align:center;">
-                            Generated by <strong>Vraja Cashflow AI</strong> (Odoo 19) · Analysis ID #<span t-field="doc.id"/> · For internal executive use only.
+                            Generated by <strong>Vraja Cashflow AI</strong>· Analysis ID #<span t-field="doc.id"/> · For internal executive use only.
                             This report was produced using AI-assisted analysis. Verify key figures before external reporting.
                         </div>
 

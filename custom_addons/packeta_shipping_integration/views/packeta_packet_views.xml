@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="packeta_packet_view_form" model="ir.ui.view">
+        <field name="name">packeta.packet.form</field>
+        <field name="model">packeta.packet</field>
+        <field name="arch" type="xml">
+            <form string="Packeta Packet" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_refresh_status" type="object" string="Update Status"
+                            class="btn-primary" invisible="state == 'cancelled'"/>
+                    <button name="action_open_tracking" type="object" string="Packeta Tracking"/>
+                    <button name="action_open_courier_tracking" type="object" string="Carrier Tracking"
+                            invisible="not courier_tracking_url"/>
+                    <button name="action_packeta_set_stored_until" type="object" string="Change Storage Time"
+                            invisible="state == 'cancelled' or not stored_until"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="barcode"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="picking_id"/>
+                            <field name="packet_type"/>
+                            <field name="packet_id"/>
+                            <field name="number"/>
+                            <field name="consign_password" invisible="packet_type != 'return'"/>
+                            <field name="shipment_barcode" invisible="not shipment_barcode"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="status_code" invisible="1"/>
+                            <field name="status_text"/>
+                            <field name="status_date"/>
+                            <field name="stored_until"/>
+                            <field name="is_returning"/>
+                            <field name="courier_number"/>
+                            <field name="courier_tracking_url" widget="url" invisible="not courier_tracking_url"/>
+                        </group>
+                        <group>
+                            <field name="weight"/>
+                            <field name="value"/>
+                            <field name="cod"/>
+                            <field name="currency"/>
+                        </group>
+                    </group>
+                    <separator string="Tracking History"/>
+                    <field name="tracking_history"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="packeta_packet_view_list" model="ir.ui.view">
+        <field name="name">packeta.packet.list</field>
+        <field name="model">packeta.packet</field>
+        <field name="arch" type="xml">
+            <list string="Packeta Packets" create="false" decoration-muted="state == 'cancelled'"
+                  decoration-success="status_code == 7">
+                <field name="status_code" column_invisible="1"/>
+                <field name="barcode"/>
+                <field name="picking_id"/>
+                <field name="packet_type"/>
+                <field name="cod" optional="show"/>
+                <field name="courier_number" optional="hide"/>
+                <field name="shipment_barcode" optional="hide"/>
+                <field name="stored_until" optional="show"/>
+                <field name="status_text"/>
+                <field name="status_date" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="packeta_packet_view_search" model="ir.ui.view">
+        <field name="name">packeta.packet.search</field>
+        <field name="model">packeta.packet</field>
+        <field name="arch" type="xml">
+            <search string="Packeta Packets">
+                <field name="barcode"/>
+                <field name="picking_id"/>
+                <field name="shipment_barcode"/>
+                <filter string="Active" name="active_packets" domain="[('state', '=', 'active')]"/>
+                <filter string="Returns" name="returns" domain="[('packet_type', '=', 'return')]"/>
+                <filter string="Returning to Sender" name="returning" domain="[('is_returning', '=', True)]"/>
+                <group>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status_text'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'packet_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_packeta_packet" model="ir.actions.act_window">
+        <field name="name">Packeta Packets</field>
+        <field name="res_model">packeta.packet</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active_packets': 1}</field>
+    </record>
+
+    <menuitem id="menu_packeta_packet" name="Packeta Packets" action="action_packeta_packet"
+              parent="stock.menu_delivery" sequence="50" groups="stock.group_stock_user"/>
+</odoo>

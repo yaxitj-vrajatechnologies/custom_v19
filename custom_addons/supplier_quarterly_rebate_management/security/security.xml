@@ -1,0 +1,35 @@
+<odoo>
+    <record id="module_category_supplier_rebate" model="ir.module.category">
+        <field name="name">Supplier Rebates</field>
+        <field name="sequence">45</field>
+    </record>
+    <record id="privilege_supplier_rebate" model="res.groups.privilege">
+        <field name="name">Supplier Rebate Access</field>
+        <field name="category_id" ref="module_category_supplier_rebate"/>
+    </record>
+    <record id="group_rebate_user" model="res.groups">
+        <field name="name">Rebate User</field>
+        <field name="privilege_id" ref="privilege_supplier_rebate"/>
+        <field name="implied_ids" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+    </record>
+    <record id="rule_supplier_rebate_agreement_company" model="ir.rule">
+        <field name="name">Rebate agreements: allowed companies</field>
+        <field name="model_id" ref="model_supplier_rebate_agreement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_supplier_rebate_company" model="ir.rule">
+        <field name="name">Quarterly rebates: allowed companies</field>
+        <field name="model_id" ref="model_supplier_quarterly_rebate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_supplier_rebate_po_company" model="ir.rule">
+        <field name="name">Rebate purchase lines: allowed companies</field>
+        <field name="model_id" ref="model_supplier_rebate_purchase_line"/>
+        <field name="domain_force">[('rebate_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_supplier_rebate_bill_company" model="ir.rule">
+        <field name="name">Rebate vendor bill lines: allowed companies</field>
+        <field name="model_id" ref="model_supplier_rebate_bill_line"/>
+        <field name="domain_force">[('rebate_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

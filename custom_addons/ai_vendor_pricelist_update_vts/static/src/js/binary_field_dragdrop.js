@@ -1,10 +1,9 @@
 /** @odoo-module **/
 
 /**
- * Drag & drop support for the two upload fields of the AI Vendor Pricelist
+ * Drag & drop support for the upload field of the AI Vendor Pricelist
  * Update form:
  *   - vendor_file            (Vendor Pricelist File)
- *   - custom_pricelist_file  (Custom Pricelist File)
  *
  * The standard Odoo "binary" widget only offers an "Upload your file"
  * button. This script lets the user drop a file straight onto the field; the
@@ -20,7 +19,7 @@
  * Odoo's own drag/drop handling cannot stop them with stopPropagation().
  */
 
-const FIELD_NAMES = ["vendor_file", "custom_pricelist_file"];
+const FIELD_NAMES = ["vendor_file"];
 const FIELD_SELECTOR = FIELD_NAMES.map(
     (name) => `.o_field_widget[name="${name}"]`
 ).join(",");

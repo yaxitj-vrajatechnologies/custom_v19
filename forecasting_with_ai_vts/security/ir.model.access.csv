@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_forecasting_ai_queue_user,forecasting.ai.queue.user,model_forecasting_ai_queue,base.group_user,1,1,1,1
-access_ai_product_forecast_vts_user,ai.product.forecast.vts.user,model_ai_product_forecast_vts,base.group_user,1,1,1,1

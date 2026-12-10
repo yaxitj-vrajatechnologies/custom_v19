@@ -1,59 +1,71 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'Vendor Pricelist AI Update',
-    'category': 'Purchases',
-    'version': '19.0.1.0',
-    'sequence': 5,
-    'summary': """Generate vendor pricelist file, match vendor's returned price file using AI, and auto-update Vendor Pricelists (product.supplierinfo).""",
-    'description': """
-                    Vendor Pricelist AI Update
-                    ===========================
-                    * Select a Vendor and generate a XLSX file of that vendor's current Vendor
-                      Pricelist lines (product.supplierinfo), with the exact column order used
-                      in the "Export pour MAJ tarifs fournisseur" template.
-                    * Upload the price file received back from the vendor.
-                    * Run AI matching (OpenAI / Claude / Gemini, using the existing AI Agent
-                      configuration) to match vendor products, extract the latest price,
-                      quantity, discount, transport cost, other fees, lead time, start date and
-                      end date.
-                    * Review the AI Response, Matched/Unmatched product detail, and any API
-                      Error, each in its own notebook tab.
-                    * Apply the AI result to the Vendor Pricelist (product.supplierinfo) with
-                      automatic history handling:
-                        - same start date & currently open (no end date)  -> update price/fields
-                        - no line with that start date                     -> create new line
-                        - other open lines (different start date, no end)  -> close them by
-                          setting End Date = (new Start Date - 1 day)   
-                    """,
+    # App information
+    "name": "Vendor Pricelist AI Update | AI Supplier Price List Automation",
+    "category": "Purchases",
+    "version": "19.0.1.0.0",
+    "sequence": 1,
+    "summary": """
+            Generate a vendor's current price list, upload the price file the vendor sends back (any structure) and let AI match it and update your Vendor Pricelists.
 
-    'license': 'OPL-1',
+            * Generates an XLSX file of the vendor's current Vendor Pricelist lines (product.supplierinfo).
+            * Reads the vendor's returned price file and matches it against your existing products with AI (OpenAI, through the AI Agent configured in Odoo).
+            * Extracts the latest price, quantity, unit, discount, lead time, start date and end date, converting pack sizes and units to the price of the pack you buy.
+            * Lets you review matched products and unmatched products, and download the AI result file.
+            * Resolves unmatched products by mapping them to an existing product, or by creating a new product from an existing one, only when you choose to.
+            * Applies the result to the Vendor Pricelist with automatic history handling: updates the open line with the same start date, creates a new line otherwise, and closes older open lines the day before the new start date.
+            * Keeps the AI response, token usage and run date on every record, with a full chatter history.
+            * Editable AI prompt per record, pre-filled from a default prompt and the current company name.
 
-    'depends': ['product', 'purchase', 'mail', 'ai_app'],
+            AI Vendor Pricelist Update for Odoo
+            AI Supplier Price List Update
+            Odoo AI Vendor Price Import
+            Odoo Supplier Price List Automation
+            Odoo AI Purchase Price Update
+            Odoo Vendor Price File Matching with AI
+            Odoo Vendor Pricelist Excel and PDF Import with AI
+    """,
 
-    'data': [
-        'security/ir.model.access.csv',
-        'data/ir_sequence.xml',
-        'views/vendor_pricelist_update_views.xml',
-        'views/ai_prompt_vts_view.xml',
-        'data/ai_prompt_data.xml',
+    "license": "OPL-1",
+    "description": """""",
+
+    # Dependencies
+    "depends": ["product", "purchase", "mail", "ai_app"],
+
+    # Views
+    "data": [
+        "security/ir.model.access.csv",
+        "data/ir_sequence.xml",
+        "views/vendor_pricelist_update_views.xml",
+        "views/ai_prompt_vts_view.xml",
+        "data/ai_prompt_data.xml",
     ],
 
-    'assets': {
-        'web.assets_backend': [
-            'ai_vendor_pricelist_update_vts/static/src/js/binary_field_dragdrop.js',
-            'ai_vendor_pricelist_update_vts/static/src/scss/binary_field_dragdrop.scss',
+    "external_dependencies": {
+        "python": ["openpyxl", "requests"],
+    },
+
+    "assets": {
+        "web.assets_backend": [
+            "ai_vendor_pricelist_update_vts/static/src/js/binary_field_dragdrop.js",
+            "ai_vendor_pricelist_update_vts/static/src/scss/binary_field_dragdrop.scss",
         ],
     },
 
-    'author': 'Vraja Technologies',
-    'maintainer': 'Vraja Technologies',
-    'website': 'www.vrajatechnologies.com',
-    'live_test_url': 'http://www.vrajatechnologies.com/contactus',
+    # Odoo Store Specific
+    'images': ['static/description/cover.gif'],
 
-    'demo': [],
-    'installable': True,
-    'application': False,
-    'auto_install': False,
-    'price': '',
-    'currency': 'EUR',
+    # Author
+    "author": "Vraja Technologies",
+    "maintainer": "Vraja Technologies",
+    "website": "www.vrajatechnologies.com",
+    "live_test_url": "http://www.vrajatechnologies.com/contactus",
+
+    # Technical
+    "demo": [],
+    "installable": True,
+    "application": True,
+    "auto_install": False,
+    "price": "199",
+    "currency": "USD",
 }

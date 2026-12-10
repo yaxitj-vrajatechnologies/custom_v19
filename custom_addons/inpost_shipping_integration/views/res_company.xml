@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_company_inpost_configuration" model="ir.ui.view">
+        <field name="name">InPost Configuration</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="InPost Configuration" name="inpost_configuration">
+                    <group>
+                        <field name="use_inpost_shipping_provider"/>
+                    </group>
+                    <group invisible="not use_inpost_shipping_provider">
+                        <field name="inpost_api_token" password="True"
+                               required="use_inpost_shipping_provider"/>
+                        <field name="inpost_organization_id" required="use_inpost_shipping_provider"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

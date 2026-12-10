@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     # App information
-    'name': 'AI Cashflow Intelligence Agent | CFO Cashflow AI | Smart Cashflow Analyzer',
+    'name': 'AI Cashflow Intelligence Agent | CFO Cashflow AI | Smart Cashflow Analyzer | ChatGPT (OpenAI) | Claude (Anthropic) | Gemini',
     'category': 'Accounting',
     'version': '19.0.1.0',
-    'sequence': 2,
     'summary': """Cashflow AI is an advanced Odoo module developed by Vraja Technologies that brings CFO-level financial intelligence directly into your Odoo backend. 
                 It connects to the AI provider of your choice — OpenAI (ChatGPT), Claude (Anthropic), or Google Gemini — to analyse your real-time Accounts Receivable (AR),
                 Accounts Payable (AP), bank balances, expense pipelines, and sales/purchase order pipelines — then delivers actionable insights, liquidity scoring,
@@ -16,7 +15,8 @@
                 odoo cashflow ai, ai cashflow analysis, cashflow intelligence, cfo ai, cashflow forecasting, liquidity forecasting, ai financial analysis,
                 financial intelligence, cash runway forecasting, odoo accounting ai, finance ai, executive financial reporting, accounts receivable analysis,
                 accounts payable analysis, ai kpi dashboard, cashflow dashboard, financial risk analysis, automated cfo reports, smart cashflow analyzer,
-                openai odoo, claude odoo, gemini odoo, anthropic odoo, chatgpt cashflow, multi-provider ai
+                openai odoo, claude odoo, gemini odoo, anthropic odoo, chatgpt odoo, multi-provider ai,
+                AI Agent, AI Agents, vraja_ai_agents
                 """,
     'license': 'OPL-1',
     'description': """""",
@@ -47,9 +47,6 @@
     },
 
     'external_dependencies': {
-        # 'openai' is required only when the OpenAI provider is selected in vraja.ai.config.
-        # 'requests' is used for Claude (Anthropic) and Google Gemini REST API calls.
-        # Both are listed here so the module installation check warns if they are missing.
         'python': ['openai', 'requests'],
     },
 

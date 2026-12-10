@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="ir_cron_packeta_update_status" model="ir.cron">
+            <field name="name">Packeta: update packet statuses</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_packeta_update_status()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">2</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_packeta_sync_pickup_points" model="ir.cron">
+            <field name="name">Packeta: synchronise pickup points and Z-BOXes</field>
+            <field name="model_id" ref="model_packeta_pickup_point"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_packeta_sync_pickup_points()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">6</field>
+            <field name="interval_type">hours</field>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=7, minute=23, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_packeta_sync_carriers" model="ir.cron">
+            <field name="name">Packeta: synchronise carriers and carrier pickup points</field>
+            <field name="model_id" ref="model_packeta_carrier"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_packeta_sync_carriers()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=6, minute=13, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

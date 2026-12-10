@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="packeta_stored_until_wizard_view_form" model="ir.ui.view">
+        <field name="name">packeta.stored.until.wizard.form</field>
+        <field name="model">packeta.stored.until.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change Storage Time">
+                <group>
+                    <field name="packet_id"/>
+                    <field name="stored_until"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

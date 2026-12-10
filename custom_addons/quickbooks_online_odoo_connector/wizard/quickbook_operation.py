@@ -157,7 +157,7 @@ class QuickbooksWizardInherit(models.TransientModel):
             'zip': bill_addr.get('PostalCode', ''),
             'country_id': country.id if country else False,
             'city': bill_addr.get('City', ''),
-            'mobile': vendor.get('PrimaryPhone', {}).get('FreeFormNumber', ''),
+            'phone': vendor.get('PrimaryPhone', {}).get('FreeFormNumber', ''),
             'email': vendor.get('PrimaryEmailAddr', {}).get('Address', ''),
             'is_company': is_company,
             'parent_id': parent_vendor.vendor_id.id if parent_vendor and parent_vendor.vendor_id else False,

@@ -746,7 +746,7 @@ class XeroOperations(models.TransientModel):
 		"""
 		payment_type = payment.get('PaymentType')
 		customer_payment  = payment_type =='ACCRECPAYMENT'
-		# vendor_payment = payment_type == 'ACCPAYPAYMENT'
+		vendor_payment = payment_type == 'ACCPAYPAYMENT'
 
 		payment_vals = {
 			'xero_instance_id':self.xero_instance_id.id,
@@ -1215,11 +1215,15 @@ class XeroOperations(models.TransientModel):
 				analytic_map = self.env['account.analytic.account'].sudo().search([('name', '=', tracking.get('Option')),('plan_id', '=',tracking.get('Name'))], limit=1)
 				if analytic_map:
 					analytic_distribution[str(analytic_map.id)] = 100.0
+			product_variant = product.product_variant_id if product and product.product_variant_id else False
+			uom = product_variant.uom_id if product_variant else self.env.ref('uom.product_uom_unit')
+
 			PurchaseOrderLine.append(
 				(0, 0, {
 					'product_id': product.product_variant_id.id  if product and product.product_variant_id else False,
 					'name': line.get('Description'),
 					'product_qty': line.get('Quantity'),
+					'uom_id': uom.id,
 					'price_unit': line.get('UnitAmount'),
 					'tax_ids': [(6, 0, [tax_id.id])] if tax_id else False,
 					'date_planned': (order.get('DeliveryDateString') or '').replace('T', ' '),

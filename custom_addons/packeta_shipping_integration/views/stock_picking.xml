@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="packeta_view_picking_form" model="ir.ui.view">
+        <field name="name">Packeta Delivery Order</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Packeta" name="packeta_information" invisible="delivery_type != 'packeta'">
+                    <field name="delivery_type" invisible="1"/>
+                    <field name="packeta_delivery_mode" invisible="1"/>
+                    <field name="packeta_currency" invisible="1"/>
+                    <field name="packeta_requires_customs" invisible="1"/>
+                    <field name="packeta_has_active_packet" invisible="1"/>
+                    <group>
+                        <group string="Shipment">
+                            <field name="packeta_pickup_point_id" readonly="carrier_tracking_ref"
+                                   invisible="packeta_delivery_mode == 'home'"
+                                   options="{'no_create': True}"
+                                   domain="[('point_type', 'in', ('branch', 'zbox') if packeta_delivery_mode == 'pudo' else ('carrier',))]"/>
+                            <field name="packeta_value" readonly="carrier_tracking_ref"/>
+                            <field name="packeta_cod_amount" readonly="carrier_tracking_ref"/>
+                            <field name="packeta_adult_content" readonly="carrier_tracking_ref"
+                                   invisible="packeta_delivery_mode != 'pudo'"/>
+                            <field name="packeta_deliver_on" readonly="carrier_tracking_ref"/>
+                            <field name="packeta_note" readonly="carrier_tracking_ref"/>
+                        </group>
+                        <group string="Actions">
+                            <button name="action_packeta_validate" type="object" class="btn-secondary"
+                                    string="Validate with Packeta (creates nothing)"
+                                    invisible="carrier_tracking_ref"/>
+                            <button name="action_packeta_find_pickup_points" type="object" class="btn-primary"
+                                    string="Find Nearest Pickup Points"
+                                    invisible="carrier_tracking_ref or packeta_delivery_mode == 'home'"/>
+                            <button name="action_packeta_print_label" type="object" class="btn-secondary"
+                                    string="Print Packeta Label" invisible="not packeta_has_active_packet"/>
+                            <button name="action_packeta_update_status" type="object" class="btn-secondary"
+                                    string="Update Packeta Status" invisible="not packeta_packet_ids"/>
+                            <button name="action_packeta_create_return" type="object" class="btn-secondary"
+                                    string="Create Packeta Return"
+                                    invisible="not packeta_has_active_packet or state != 'done'"
+                                    confirm="Create a Packeta return packet for this delivery order?"/>
+                        </group>
+                    </group>
+                    <group string="Customs Declaration" invisible="not packeta_requires_customs">
+                        <group>
+                            <field name="packeta_customs_ead" readonly="carrier_tracking_ref"
+                                   required="packeta_requires_customs"/>
+                            <field name="packeta_customs_invoice_id" readonly="carrier_tracking_ref"
+                                   invisible="packeta_customs_ead == 'carrier'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group invisible="packeta_customs_ead != 'own'">
+                            <field name="packeta_customs_mrn" readonly="carrier_tracking_ref"/>
+                            <field name="packeta_customs_ead_filename" invisible="1"/>
+                            <field name="packeta_customs_ead_file" filename="packeta_customs_ead_filename"
+                                   readonly="carrier_tracking_ref"/>
+                        </group>
+                    </group>
+                    <separator string="Packets"/>
+                    <field name="packeta_packet_ids" readonly="1">
+                        <list decoration-muted="state == 'cancelled'" decoration-success="status_code == 7">
+                            <field name="state" column_invisible="1"/>
+                            <field name="status_code" column_invisible="1"/>
+                            <field name="packet_type"/>
+                            <field name="barcode"/>
+                            <field name="packet_id" optional="hide"/>
+                            <field name="number" optional="hide"/>
+                            <field name="weight"/>
+                            <field name="value" optional="hide"/>
+                            <field name="cod"/>
+                            <field name="consign_password" optional="show"/>
+                            <field name="courier_number" optional="hide"/>
+                            <field name="shipment_barcode" optional="hide"/>
+                            <field name="stored_until" optional="show"/>
+                            <field name="state" widget="badge"/>
+                            <field name="status_text"/>
+                            <field name="status_date" optional="hide"/>
+                            <button name="action_open_tracking" type="object" string="Track" icon="fa-external-link"/>
+                            <button name="action_refresh_status" type="object" string="Refresh" icon="fa-refresh"
+                                    invisible="state == 'cancelled'"/>
+                        </list>
+                    </field>
+                    <separator string="Nearest Pickup Points"
+                               invisible="packeta_delivery_mode == 'home' or not packeta_nearby_point_ids"/>
+                    <field name="packeta_nearby_point_ids" readonly="1"
+                           invisible="packeta_delivery_mode == 'home' or not packeta_nearby_point_ids">
+                        <list>
+                            <field name="point_type"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="street"/>
+                            <field name="zip"/>
+                            <field name="city"/>
+                            <field name="country_id" optional="hide"/>
+                            <field name="max_weight" optional="hide"/>
+                            <field name="cod_allowed" optional="hide"/>
+                            <field name="opening_hours_text" optional="hide"/>
+                            <button name="action_packeta_select_point" type="object" string="Select"
+                                    icon="fa-check" invisible="parent.carrier_tracking_ref"
+                                    context="{'packeta_picking_id': parent.id}"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_packeta_create_shipment" model="ir.actions.server">
+        <field name="name">Packeta: Create Shipment (handover)</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_packeta_create_shipment()</field>
+    </record>
+</odoo>

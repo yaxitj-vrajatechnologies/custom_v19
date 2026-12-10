@@ -17,7 +17,6 @@
             <field name="padding">3</field>
             <field name="company_id" eval="False"/>
         </record>
-
         <record id="send_invoice_bill_failed_mail" model="ir.cron">
             <field name="name">Send Mail For Export Failure</field>
             <field name="model_id" ref="quickbooks_common_connector_vts.model_quickbooks_connect"/>

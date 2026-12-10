@@ -67,16 +67,22 @@ export class VrajaCashflowDashboard extends Component {
         const fmtDate = (d) => d.toISOString().split("T")[0];
 
         const savedCardId = parseInt(sessionStorage.getItem("vraja_ai_card_id") || "0") || null;
+        const savedCompanyId = parseInt(sessionStorage.getItem("vraja_ai_company_id") || "0") || null;
 
         this.state = useState({
             cardId: this.props.action?.params?.card_id || savedCardId,
+            companyId: this.props.action?.params?.company_id || savedCompanyId,
+            companiesList: [],
             dateFrom: fmtDate(prev),
             dateTo: fmtDate(today),
+            // Extra context appended to the AI system prompt.
+            // Prefilled from the last analysis in loadLatestAnalysis(); editable here.
+            additionalInfo: "",
             isGenerating: false,
             analysis: null,
             activePanel: 1,
             foldedSections: JSON.parse(localStorage.getItem("vraja_cf_folded") || "{}"),
-            // ── CFO  Report ──
+            // ── CFO Report ──
             cfoUserId: null,
             cfoEmail: "",
             cfoLoading: false,
@@ -84,6 +90,7 @@ export class VrajaCashflowDashboard extends Component {
         });
 
         onMounted(async () => {
+            await this.loadCompanies();
             if (this.state.cardId) {
                 await Promise.all([
                     this.loadLatestAnalysis(),
@@ -92,7 +99,11 @@ export class VrajaCashflowDashboard extends Component {
             }
         });
 
-        onPatched(() => { });
+       onPatched(() => {
+            if (this.state.companyId) {
+                sessionStorage.setItem("vraja_ai_company_id", String(this.state.companyId));
+            }
+        });
     }
 
     get sym() {
@@ -127,22 +138,31 @@ export class VrajaCashflowDashboard extends Component {
         try {
             const result = await this.orm.searchRead(
                 "vraja.cashflow.analysis",
-                [["card_id", "=", this.state.cardId], ["state", "=", "done"]],
-                ["id", "date_from", "date_to"],
-                { limit: 1, order: "generated_on desc" }
+                [["card_id", "=", this.state.cardId], ["company_id", "=", this.state.companyId], ["state", "=", "done"]],
+                ["id", "date_from", "date_to", "additional_info", "company_id"],
+                {limit: 1, order: "generated_on desc"}
             );
             if (result.length > 0) {
                 this.state.dateFrom = result[0].date_from;
                 this.state.dateTo = result[0].date_to;
-                
-                // Fetch the existing analysis without force-generating
+                this.state.additionalInfo = result[0].additional_info || "";
+
+                // Fetch the existing analysis without force-generating.
+                // additional_info must be sent: the server caches on it too, so
+                // omitting it here would miss the cache and burn a fresh AI call.
                 this.state.isGenerating = true;
                 const data = await this.orm.call(
                     "vraja.cashflow.analysis", "generate_analysis",
-                    [{ date_from: this.state.dateFrom, date_to: this.state.dateTo, card_id: this.state.cardId }]
+                    [{
+                        date_from: this.state.dateFrom,
+                        date_to: this.state.dateTo,
+                        card_id: this.state.cardId,
+                        company_id: this.state.companyId,
+                        additional_info: this.state.additionalInfo,
+                    }]
                 );
                 this.state.isGenerating = false;
-                
+
                 if (data.state !== "error") {
                     this.state.analysis = data;
                 }
@@ -164,13 +184,21 @@ export class VrajaCashflowDashboard extends Component {
         try {
             const data = await this.orm.call(
                 "vraja.cashflow.analysis", "force_generate_analysis",
-                [{ date_from: this.state.dateFrom, date_to: this.state.dateTo, card_id: this.state.cardId }]
+                [{
+                    date_from: this.state.dateFrom,
+                    date_to: this.state.dateTo,
+                    card_id: this.state.cardId,
+                    company_id: this.state.companyId,
+                    additional_info: this.state.additionalInfo || "",
+                }]
             );
             if (data.state === "error") {
                 this.notification.add(`Analysis failed: ${data.error}`, { type: "danger" });
             } else {
                 this.state.analysis = data;
-                this.notification.add("Cashflow intelligence generated successfully.", { type: "success" });
+                // Reflect what the server actually stored (it strips whitespace)
+                this.state.additionalInfo = data.additional_info || "";
+                this.notification.add("Cashflow intelligence generated successfully.", {type: "success"});
             }
         } catch (error) {
             this.notification.add(error.data?.message || error.message || "Failed to generate analysis.", { type: "danger" });
@@ -185,7 +213,7 @@ export class VrajaCashflowDashboard extends Component {
         localStorage.setItem("vraja_cf_folded", JSON.stringify(this.state.foldedSections));
     }
 
-    // ── CFO  Report: load users list + saved CFO ───────────────────────
+    // ── CFO Report: load users list + saved CFO ───────────────────────────────
     async loadCfoData() {
         if (!this.state.cardId) return;
         try {
@@ -206,7 +234,24 @@ export class VrajaCashflowDashboard extends Component {
         }
     }
 
-    // ── CFO  Report: save selection when dropdown changes ─────────────
+    // ── Load selectable companies + default to current user company ───────────
+    async loadCompanies() {
+        try {
+            const companies = await this.orm.searchRead(
+                "res.company", [], ["id", "name"], {order: "name asc"}
+            );
+            this.state.companiesList = companies;
+            if (!this.state.companyId) {
+                const session = odoo.session_info;
+                this.state.companyId = (session && session.user_companies
+                    && session.user_companies.current_company) || (companies[0] && companies[0].id);
+            }
+        } catch (e) {
+            console.error("loadCompanies error:", e);
+        }
+    }
+
+    // ── CFO Report: save selection when dropdown changes ──────────────────────
     async onCfoUserChange(ev) {
         const rawVal = ev.target.value;
         const userId = rawVal ? parseInt(rawVal, 10) : null;
@@ -229,7 +274,7 @@ export class VrajaCashflowDashboard extends Component {
             } else {
                 this.state.cfoEmail = "";
                 this.notification.add(
-                    " CFO report has been disabled for this dashboard.",
+                    "CFO report has been disabled for this dashboard.",
                     { type: "info" }
                 );
             }
@@ -257,7 +302,19 @@ export class VrajaCashflowDashboard extends Component {
     getDailyForecastSVG() {
         const W = 700, H = 160, PAD = { top: 10, right: 10, bottom: 30, left: 60 };
         const data = this.state.analysis?.daily_forecast;
-        if (!data || !data.length) return { balanceLine: "", inBars: [], outBars: [], yLabels: [], xLabels: [], minY: 0, maxY: 0, W, H, PAD, zeroY: H / 2 };
+        if (!data || !data.length) return {
+            balanceLine: "",
+            inBars: [],
+            outBars: [],
+            yLabels: [],
+            xLabels: [],
+            minY: 0,
+            maxY: 0,
+            W,
+            H,
+            PAD,
+            zeroY: H / 2
+        };
 
         const chartW = W - PAD.left - PAD.right;
         const chartH = H - PAD.top - PAD.bottom;
@@ -271,7 +328,8 @@ export class VrajaCashflowDashboard extends Component {
         let minY = Math.min(...allVals);
         let maxY = Math.max(...allVals, 0);
         const padding = (maxY - minY) * 0.1 || 1000;
-        minY -= padding; maxY += padding;
+        minY -= padding;
+        maxY += padding;
 
         const xScale = (i) => PAD.left + (i / (n - 1)) * chartW;
         const yScale = (v) => PAD.top + chartH - ((v - minY) / (maxY - minY)) * chartH;
@@ -311,7 +369,7 @@ export class VrajaCashflowDashboard extends Component {
         return { balanceLine, inBars, outBars, yLabels, xLabels, minY, maxY, W, H, PAD, zeroY: yScale(0) };
     }
 
-    // ── Monthly trend SVG (Panel 3) ───────────────────────────────────────────
+    // ── Monthly trend SVG ─────────────────────────────────────────────────────
     getMonthlyTrendSVG() {
         const data = this.state.analysis?.monthly_surplus;
         if (!data || !data.length) return null;
@@ -329,7 +387,8 @@ export class VrajaCashflowDashboard extends Component {
         let minY = Math.min(...allVals);
         let maxY = Math.max(...allVals);
         const pad = (maxY - minY) * 0.1 || 1000;
-        minY -= pad; maxY += pad;
+        minY -= pad;
+        maxY += pad;
 
         const xs = (i) => PAD.left + (n > 1 ? (i / (n - 1)) * chartW : chartW / 2);
         const ys = (v) => PAD.top + chartH - ((v - minY) / (maxY - minY)) * chartH;

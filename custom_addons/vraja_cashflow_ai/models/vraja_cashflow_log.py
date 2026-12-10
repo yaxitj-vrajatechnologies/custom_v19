@@ -38,7 +38,6 @@ class VrajaAILogCashflow(models.Model):
     liquidity_score = fields.Float(string='Liquidity Score (0-100)', digits=(6, 1), readonly=True)
 
     # ── LLM / token usage ────────────────────────────────────────────────────
-    llm_model_used = fields.Char(string='LLM Model Used', readonly=True)
     prompt_tokens = fields.Integer(string='Prompt Tokens', readonly=True)
     completion_tokens = fields.Integer(string='Completion Tokens', readonly=True)
     total_tokens = fields.Integer(string='Total Tokens', readonly=True)

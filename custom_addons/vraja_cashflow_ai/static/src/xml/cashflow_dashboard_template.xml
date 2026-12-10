@@ -48,6 +48,14 @@
                     <button class="cf-qbtn" t-on-click="() => this.setDateRange(12)">1 Year</button>
                 </div>
                 <div class="cf-date-row">
+                    <div class="cf-field-group" t-if="state.companiesList.length > 1">
+                        <label>Company</label>
+                        <select class="cf-input" t-model="state.companyId" t-att-disabled="state.isGenerating">
+                            <option t-foreach="state.companiesList" t-as="c" t-key="c.id" t-att-value="c.id">
+                                <t t-esc="c.name"/>
+                            </option>
+                        </select>
+                    </div>
                     <div class="cf-field-group">
                         <label>From Date</label>
                         <input type="date" class="cf-input" t-model="state.dateFrom" t-att-disabled="state.isGenerating"/>
@@ -66,12 +74,32 @@
                     </button>
                 </div>
 
-                <!-- ═══ CFO  REPORT SELECTOR ════════════════════════════════ -->
+                <!-- ═══ ADDITIONAL INFORMATION (extra AI context) ═══════════ -->
+                <div class="cf-extra-row">
+                    <div class="cf-field-group cf-extra-group">
+                        <label>
+                            Additional Information
+                            <span class="cf-extra-hint">optional — sent to the AI as extra context</span>
+                            <button class="cf-extra-clear" t-if="state.additionalInfo"
+                                    t-on-click="() => this.state.additionalInfo = ''"
+                                    t-att-disabled="state.isGenerating" title="Clear">
+                                <i class="fa fa-times"/>
+                                Clear
+                            </button>
+                        </label>
+                        <textarea class="cf-input cf-textarea" rows="2"
+                                  t-model="state.additionalInfo"
+                                  t-att-disabled="state.isGenerating"
+                                  placeholder="e.g. Our business is seasonal; Q4 revenue is always low. Treat the Acme Corp receivable as secured, do not flag it as a risk."/>
+                    </div>
+                </div>
+
+                <!-- ═══ CFO REPORT SELECTOR ════════════════════════════════ -->
                 <div class="cf-cfo-row">
                     <div class="cf-cfo-note">
                         <i class="fa fa-info-circle cf-cfo-note-icon"/>
                         <span>
-                            <strong> CFO Report:</strong>
+                            <strong>CFO Report:</strong>
                             Select a user below — they will receive the Executive Report PDF
                             automatically every night via scheduled email.
                         </span>
@@ -98,7 +126,7 @@
                             </span>
                         </span>
                         <span class="cf-cfo-status cf-cfo-disabled" t-if="!state.cfoUserId">
-                            <i class="fa fa-bell-slash-o"/>  report disabled
+                            <i class="fa fa-bell-slash-o"/> Report disabled
                         </span>
                     </div>
                 </div>

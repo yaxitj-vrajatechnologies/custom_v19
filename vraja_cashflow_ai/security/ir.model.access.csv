@@ -1,4 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_vraja_cashflow_analysis_user,vraja.cashflow.analysis.user,model_vraja_cashflow_analysis,base.group_user,1,1,1,0
-access_vraja_cashflow_analysis_manager,vraja.cashflow.analysis.manager,model_vraja_cashflow_analysis,account.group_account_manager,1,1,1,1
-access_vraja_cashflow_wizard_user,vraja.cashflow.wizard.user,model_vraja_cashflow_wizard,base.group_user,1,1,1,1

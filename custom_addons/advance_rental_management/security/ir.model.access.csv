@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access.repair.order.wizard,access_repair_order_wizard,model_repair_order_wizard,,1,1,1,1
+access.repair.order.wizard.line,access_repair_order_wizard_line,model_repair_order_wizard_line,,1,1,1,1
+access_create_advance_payment_wizard,User : Create Advance Payment ,model_create_advance_payment_wizard,,1,1,1,1

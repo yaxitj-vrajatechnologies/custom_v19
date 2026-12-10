@@ -13,7 +13,7 @@
                 <field name="vendor_id"/>
                 <field name="generated_date"/>
                 <field name="matched_count"/>
-                <!--                <field name="unmatched_count"/>-->
+                <field name="unmatched_count"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'applied'"
                        decoration-danger="state == 'error'"
@@ -79,14 +79,6 @@
                             <field name="pricelist_filename" invisible="1"/>
                             <field name="pricelist_file" filename="pricelist_filename" readonly="1"
                                    string="Current Vendor Pricelist"/>
-                            <field name="use_custom_pricelist_file"
-                                   invisible="state == 'draft'"
-                                   readonly="state in ['ai_done','applied']"/>
-                            <field name="custom_pricelist_filename" invisible="1"/>
-                            <field name="custom_pricelist_file" filename="custom_pricelist_filename"
-                                   invisible="state == 'draft' or not use_custom_pricelist_file"
-                                   required="use_custom_pricelist_file"
-                                   readonly="state == 'applied'"/>
                         </group>
                         <group>
                             <field name="vendor_filename" invisible="1"/>
@@ -108,17 +100,12 @@
                                       decoration-muted="not matched" decoration-success="matched">
                                     <field name="matched" widget="boolean_toggle"/>
                                     <field name="vendor_id" optional="show"/>
-                                    <field name="vendor_product_code" optional="show"/>
                                     <field name="product_tmpl_id"/>
                                     <field name="date_start"/>
                                     <field name="date_end"/>
                                     <field name="quantity" optional="show"/>
                                     <field name="uom_id"/>
                                     <field name="price"/>
-                                    <field name="transport_cost" optional="show"/>
-                                    <field name="autre_frais"/>
-                                    <field name="discount" optional="show"/>
-                                    <field name="delay" optional="show"/>
                                     <field name="apply_state" widget="badge"/>
                                 </list>
                             </field>
@@ -141,17 +128,11 @@
                                 <list string="Unmatched Products" editable="bottom" create="0">
                                     <field name="product_name" readonly="1" width="250px"/>
                                     <field name="vendor_id" readonly="1" optional="show" width="150px"/>
-                                    <field name="vendor_product_code" readonly="1" optional="show" width="120px"/>
                                     <field name="date_start" readonly="1" width="120px"/>
                                     <field name="date_end" readonly="1" width="120px"/>
-                                    <!--                                    <field name="company_id" readonly="1" optional="show" width="150px"/>-->
                                     <field name="quantity" readonly="1" optional="show" width="90px"/>
                                     <field name="uom_id" width="80px"/>
                                     <field name="price" readonly="1" width="100px"/>
-                                    <field name="transport_cost" readonly="1" optional="show" width="90px"/>
-                                    <field name="autre_frais" readonly="1" optional="show" width="90px"/>
-                                    <field name="discount" readonly="1" optional="show" width="90px"/>
-                                    <field name="delay" readonly="1" optional="show" width="90px"/>
                                     <field name="unmatched_action" width="150px"/>
                                     <field name="product_id"
                                            required="unmatched_action"
@@ -165,10 +146,6 @@
                         <page string="AI Prompt" name="ai_prompt">
                             <field name="prompt" nolabel="1" readonly="state == 'applied'"/>
                         </page>
-                        <page string="AI Control Summary" name="ai_control_summary"
-                              invisible="not control_summary_html">
-                            <field name="control_summary_html" readonly="1" nolabel="1"/>
-                        </page>
                         <page string="Error" name="error" invisible="state != 'error'">
                             <field name="error_message" readonly="1" widget="text"/>
                         </page>
@@ -178,6 +155,7 @@
                                     <field name="ai_run_date"/>
                                     <field name="pricelist_line_count" readonly="1" invisible="not generated_date"/>
                                     <field name="matched_count"/>
+                                    <field name="unmatched_count"/>
                                 </group>
                                 <group>
                                     <field name="ai_total_tokens"/>

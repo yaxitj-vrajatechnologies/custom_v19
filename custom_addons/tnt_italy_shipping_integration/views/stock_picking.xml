@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="no_of_package_stock_picking" model="ir.ui.view">
+            <field name="name">stock.picking</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_tnt_it_check_address" type="object" string="Validate Address"
+                            invisible="delivery_type != 'tnt_it' or state in ('done', 'cancel')"
+                            help="Check the recipient ZIP, City and Province with TNT (CheckAddress service). The result is shown in a message."/>
+                </xpath>
+                <field name='origin' position='after'>
+                    <field name="no_of_packages" invisible="delivery_type != 'tnt_it'"/>
+                    <field name="tnt_it_is_international" invisible="1"/>
+                    <field name="tnt_it_cash_on_delivery"
+                           invisible="delivery_type != 'tnt_it' or tnt_it_is_international"
+                           readonly="state in ('done', 'cancel')"/>
+                    <field name="tnt_it_cod_amount"
+                           invisible="delivery_type != 'tnt_it' or tnt_it_is_international or not tnt_it_cash_on_delivery"
+                           required="delivery_type == 'tnt_it' and not tnt_it_is_international and tnt_it_cash_on_delivery and state not in ('done', 'cancel')"
+                           readonly="state in ('done', 'cancel')"/>
+                    <field name="tnt_it_insurance" invisible="delivery_type != 'tnt_it'"
+                           readonly="state in ('done', 'cancel')"/>
+                    <field name="tnt_it_insurance_value"
+                           invisible="delivery_type != 'tnt_it' or not tnt_it_insurance"
+                           required="delivery_type == 'tnt_it' and tnt_it_insurance and state not in ('done', 'cancel')"
+                           readonly="state in ('done', 'cancel')"/>
+                    <field name="tnt_it_declared_value"
+                           invisible="delivery_type != 'tnt_it' or not tnt_it_is_international"
+                           readonly="state in ('done', 'cancel')"/>
+                    <field name="tnt_it_goods_description"
+                           invisible="delivery_type != 'tnt_it' or not tnt_it_is_international"
+                           readonly="state in ('done', 'cancel')"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

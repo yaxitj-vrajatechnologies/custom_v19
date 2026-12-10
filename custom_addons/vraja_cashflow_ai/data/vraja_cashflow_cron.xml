@@ -3,7 +3,7 @@
     <data noupdate="1">
 
         <!--
-            Cashflow AI —  CFO Executive Report
+            Cashflow AI — CFO Executive Report
             ─────────────────────────────────────────
             Runs every night at 00:00 (midnight, server time).
             For each Cashflow AI card that has a CFO user configured,
@@ -12,7 +12,7 @@
         -->
         <record id="ir_cron_vraja_cashflow_cfo_nightly"
                 model="ir.cron">
-            <field name="name">Cashflow AI:  CFO Executive Report Email</field>
+            <field name="name">Cashflow AI: CFO Executive Report Email</field>
             <field name="model_id" ref="vraja_ai.model_vraja_ai_card"/>
             <field name="state">code</field>
             <field name="code">model.action_send_cfo_nightly_report()</field>

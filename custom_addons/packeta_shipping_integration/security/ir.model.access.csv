@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_packeta_packet_user,packeta.packet.user,model_packeta_packet,stock.group_stock_user,1,1,1,0
+access_packeta_packet_internal,packeta.packet.internal,model_packeta_packet,base.group_user,1,0,0,0
+access_packeta_pickup_point_internal,packeta.pickup.point.internal,model_packeta_pickup_point,base.group_user,1,0,0,0
+access_packeta_pickup_point_system,packeta.pickup.point.system,model_packeta_pickup_point,base.group_system,1,1,1,1
+access_packeta_carrier_internal,packeta.carrier.internal,model_packeta_carrier,base.group_user,1,0,0,0
+access_packeta_carrier_system,packeta.carrier.system,model_packeta_carrier,base.group_system,1,1,1,1
+access_packeta_stored_until_wizard_user,packeta.stored.until.wizard.user,model_packeta_stored_until_wizard,stock.group_stock_user,1,1,1,1

@@ -27,19 +27,9 @@ class VendorPricelistUpdateLine(models.Model):
         help='Product code used to match against the existing Vendor Pricelist lines '
              '(product.supplierinfo product_code) for this vendor.',
     )
-    vendor_line_reference = fields.Char(
-        string='Vendor File Reference',
-        help='Raw text/code/name from the vendor file line, kept for unmatched lines.',
-    )
     product_name = fields.Char(string='Product Name')
 
-    # -- resolved Odoo product (only set once vendor_product_code is found
-    # among this vendor's existing product.supplierinfo lines) ------------
-    supplierinfo_id = fields.Many2one(
-        'product.supplierinfo', string='Matched Pricelist Line', readonly=True,
-        help='Existing Vendor Pricelist line this row was matched against, used to '
-             'resolve the Odoo product.',
-    )
+    # -- resolved Odoo product ----------------------------------------------
     product_tmpl_id = fields.Many2one('product.template', string='Product', readonly=True)
     product_id = fields.Many2one(
         'product.product', string='Product Variant',
@@ -59,27 +49,16 @@ class VendorPricelistUpdateLine(models.Model):
     quantity = fields.Float(string='Quantity', digits='Product Unit of Measure', default=1.0)
     uom_id = fields.Many2one('uom.uom', string='Unit')
     discount = fields.Float(string='Discount (%)')
-    transport_cost = fields.Float(string='Transport')
-    autre_frais = fields.Float(string='Autre frais')
     delay = fields.Float(string='Lead Time')
     date_start = fields.Date(string='Start Date')
     date_end = fields.Date(string='End Date')
     note = fields.Char(string='Note')
 
-    match_reason = fields.Text(string='Reason / AI Note')
-
     # -- application tracking ------------------------------------------------
-    is_closure = fields.Boolean(
-        string='Closure Line', default=False, readonly=True,
-        help='True when this row represents an existing price being retired '
-             '(the AI returned an id for it). False for new/current price rows.',
-    )
     apply_state = fields.Selection([
         ('pending', 'Pending'),
         ('updated', 'Updated Existing Line'),
         ('created', 'Created New Line'),
-        ('closed_previous', 'Closed Previous Line(s)'),
-        ('skipped', 'Skipped'),
     ], string='Apply Result', default='pending', readonly=True)
 
     applied_supplierinfo_id = fields.Many2one(

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_carrier_inpost_configuration" model="ir.ui.view">
+        <field name="name">InPost Carrier Configuration</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='destination']" position="before">
+                <page string="Configuration" name="inpost_configuration" invisible="delivery_type != 'inpost'">
+                    <group>
+                        <group string="Service">
+                            <field name="company_id" required="delivery_type == 'inpost'"/>
+                            <field name="inpost_service_type" required="delivery_type == 'inpost'"/>
+                            <field name="inpost_use_locations" invisible="1"/>
+                            <field name="inpost_default_package_type_id"/>
+                            <field name="inpost_locker_template" invisible="not inpost_use_locations"
+                                   required="delivery_type == 'inpost' and inpost_use_locations"/>
+                            <field name="inpost_point_limit" invisible="not inpost_use_locations"/>
+                            <field name="inpost_sending_method"/>
+                            <field name="inpost_dropoff_point"
+                                   invisible="inpost_sending_method not in ('parcel_locker', 'pok', 'courier_pok')"
+                                   required="delivery_type == 'inpost' and inpost_sending_method in ('parcel_locker', 'pok', 'courier_pok')"/>
+                        </group>
+                        <group string="Label">
+                            <field name="inpost_label_format" required="delivery_type == 'inpost'"/>
+                            <field name="inpost_label_type" required="delivery_type == 'inpost'"/>
+                        </group>
+                        <group string="Additional Services">
+                            <field name="inpost_cash_on_delivery"/>
+                            <field name="inpost_insurance"/>
+                            <field name="inpost_sms_notification"/>
+                            <field name="inpost_email_notification"/>
+                            <field name="inpost_saturday_delivery" invisible="inpost_use_locations"/>
+                            <field name="inpost_delivery_time" invisible="inpost_use_locations"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

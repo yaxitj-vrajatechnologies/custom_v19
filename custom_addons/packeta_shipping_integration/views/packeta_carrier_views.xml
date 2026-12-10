@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="packeta_carrier_view_list" model="ir.ui.view">
+        <field name="name">packeta.carrier.list</field>
+        <field name="model">packeta.carrier</field>
+        <field name="arch" type="xml">
+            <list string="Packeta Carriers" create="false" edit="false" delete="false">
+                <field name="carrier_code"/>
+                <field name="name"/>
+                <field name="country_id"/>
+                <field name="currency"/>
+                <field name="max_weight"/>
+                <field name="pickup_points"/>
+                <field name="api_allowed" optional="show"/>
+                <field name="separate_house_number" optional="hide"/>
+                <field name="customs_declarations" optional="show"/>
+                <field name="requires_email" optional="hide"/>
+                <field name="requires_phone" optional="hide"/>
+                <field name="requires_size" optional="show"/>
+                <field name="disallows_cod" optional="show"/>
+                <button name="action_view_pickup_points" type="object" string="Pickup Points"
+                        icon="fa-map-marker" invisible="not pickup_points"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="packeta_carrier_view_search" model="ir.ui.view">
+        <field name="name">packeta.carrier.search</field>
+        <field name="model">packeta.carrier</field>
+        <field name="arch" type="xml">
+            <search string="Packeta Carriers">
+                <field name="name"/>
+                <field name="carrier_code"/>
+                <field name="country_id"/>
+                <filter string="Home Delivery" name="home_delivery" domain="[('pickup_points', '=', False)]"/>
+                <filter string="With Pickup Points" name="with_pickup_points" domain="[('pickup_points', '=', True)]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Country" name="group_country" context="{'group_by': 'country_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_packeta_carrier" model="ir.actions.act_window">
+        <field name="name">Packeta Carriers</field>
+        <field name="res_model">packeta.carrier</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No Packeta carrier yet</p>
+            <p>Go to Company > Packeta Configuration and click 'Sync Carriers'.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_packeta_carrier" name="Packeta Carriers" action="action_packeta_carrier"
+              parent="stock.menu_delivery" sequence="51" groups="stock.group_stock_manager"/>
+</odoo>

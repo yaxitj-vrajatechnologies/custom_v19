@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="packeta_company_configuration" model="ir.ui.view">
+        <field name="name">Packeta Configuration</field>
+        <field name="model">res.company</field>
+        <field name="type">form</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="Packeta Configuration" name="packeta_configuration">
+                    <group>
+                        <field name="use_packeta_shipping_provider"/>
+                    </group>
+                    <group invisible="not use_packeta_shipping_provider">
+                        <group string="API">
+                            <field name="packeta_api_url" required="use_packeta_shipping_provider"/>
+                            <field name="packeta_api_password" password="True"
+                                   required="use_packeta_shipping_provider"/>
+                            <field name="packeta_api_key" password="True"
+                                   required="use_packeta_shipping_provider"/>
+                            <field name="packeta_sender_label"/>
+                        </group>
+                    </group>
+                    <group invisible="not use_packeta_shipping_provider">
+                        <div class="d-flex gap-2" colspan="2">
+                            <button name="action_packeta_test_connection" type="object"
+                                    string="Test Connection" class="btn-primary"/>
+                            <button name="action_packeta_sync_carriers" type="object"
+                                    string="Sync Carriers" class="btn-secondary"/>
+                        </div>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

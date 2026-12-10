@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tnt_salesman,tnt,model_tnt_shipping_service,sales_team.group_sale_salesman,1,1,1,1
+access_tnt_pickup_point,tnt_pickup_point,model_tnt_pickup_point,,1,1,1,1

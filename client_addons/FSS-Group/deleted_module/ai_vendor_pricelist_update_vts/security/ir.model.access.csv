@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vendor_pricelist_update_user,vendor.pricelist.update.user,model_vendor_pricelist_update,base.group_user,1,1,1,0
+access_vendor_pricelist_update_purchase_manager,vendor.pricelist.update.purchase.manager,model_vendor_pricelist_update,purchase.group_purchase_manager,1,1,1,1
+access_vendor_pricelist_update_line_user,vendor.pricelist.update.line.user,model_vendor_pricelist_update_line,base.group_user,1,1,1,1
+access_ai_prompt_vts,ai.prompt.vts,model_ai_prompt_vts,base.group_user,1,1,1,1

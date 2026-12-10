@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fruugo_feed_user,fruugo.feed user,model_fruugo_feed,base.group_user,1,0,0,0
+access_fruugo_feed_manager,fruugo.feed manager,model_fruugo_feed,base.group_system,1,1,1,1
+access_fruugo_feed_log_user,fruugo.feed.log user,model_fruugo_feed_log,base.group_user,1,0,0,0
+access_fruugo_feed_log_manager,fruugo.feed.log manager,model_fruugo_feed_log,base.group_system,1,1,1,1
+access_fruugo_category_user,fruugo.category user,model_fruugo_category,base.group_user,1,0,0,0
+access_fruugo_category_manager,fruugo.category manager,model_fruugo_category,base.group_system,1,1,1,1
+access_import_fruugo_category_wizard,import.fruugo.category.wizard user,model_import_fruugo_category_wizard,base.group_user,1,1,1,1

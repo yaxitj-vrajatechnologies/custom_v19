@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo noupdate="1">
-    <record id="ai_prompt_vts_default" model="ai.prompt.vts"/>
+<odoo>
+    <function model="ai.prompt.vts" name="_init_default_prompt"/>
 </odoo>

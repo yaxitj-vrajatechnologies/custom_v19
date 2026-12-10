@@ -38,8 +38,10 @@ class AccountMove(models.Model):
         return res
 
     def write(self, vals):
+        # if self.env.context.get('skip_update'):
+        #     return super(AccountMove, self).write(vals)
 
-        xero_trigger_fields = ['name','invoice_date','partner_id','invoice_line_ids']
+        xero_trigger_fields = ['name', 'invoice_date', 'partner_id', 'invoice_line_ids','state']
 
         update_needed = any(field in vals for field in xero_trigger_fields)
 
@@ -141,11 +143,11 @@ class AccountMove(models.Model):
             else:
                 unit_amount = line.price_unit
             line_item = {
-                "Description":line.name,
-                "Quantity":line.quantity,
+                "Description":line.name or line.product_id.name,
+                "Quantity": line.quantity,
                 "UnitAmount": line.currency_id.round(unit_amount),
                 # "ItemCode":line.product_id.default_code,
-                # "LineAmount":line.price_subtotal,
+                "LineAmount":line.price_subtotal,
             }
             if invoice.move_type == 'out_invoice' and line.discount:
                 line_item["DiscountRate"] = float(line.discount)
@@ -207,8 +209,8 @@ class AccountMove(models.Model):
             "Date": invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else False,
             "DueDate": invoice.invoice_date_due.strftime('%Y-%m-%d') if invoice.invoice_date_due else False,
             "Type": move_type,
-            "Status": "AUTHORISED" if invoice.payment_state =='in_payment' else 'DRAFT',
             "InvoiceNumber": invoice.name,
+            "Status": {'draft': 'DRAFT', 'posted': 'AUTHORISED', 'cancel': 'VOIDED'}.get(invoice.state, 'DRAFT'),
             "Reference": invoice.ref,
             "Contact": {
                 "ContactID": partner_map.xero_contact_id,
@@ -315,12 +317,13 @@ class AccountMove(models.Model):
                 unit_amount = (line.price_total - tax_amount) / line.quantity if line.quantity else 0.0
             else:
                 unit_amount = line.price_unit
+
             line_item = {
-                "Description": line.name,
+                "Description": line.name or line.product_id.name,
                 "Quantity": line.quantity,
                 "UnitAmount": line.currency_id.round(unit_amount),
                 # "ItemCode": line.product_id.default_code,
-                # "LineAmount": line.price_subtotal,
+                "LineAmount": line.price_subtotal,
             }
             if credit_note.move_type == 'out_refund' and line.discount:
                 line_item["DiscountRate"] = float(line.discount)
@@ -384,7 +387,7 @@ class AccountMove(models.Model):
         invoice_payload = {
             "Type": move_type,
             "CreditNoteNumber":credit_note.name,
-            "Status": "AUTHORISED",
+            "Status": {'draft': 'DRAFT', 'posted': 'AUTHORISED', 'cancel': 'VOIDED'}.get(credit_note.state, 'DRAFT'),
             "Reference": credit_note.ref,
             "Contact": {
                 "ContactID": map_partner.xero_contact_id,
@@ -400,8 +403,6 @@ class AccountMove(models.Model):
                 "Invoice": {
                     "InvoiceID": (
                         credit_note.reversed_entry_id.xero_ref_id
-                        # if credit_note.move_type == 'out_refund'
-                        # else credit_note.reversed_entry_id.xero_bill_id
                     )
                 }
             }]

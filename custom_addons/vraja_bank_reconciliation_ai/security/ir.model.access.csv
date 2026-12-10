@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vraja_bank_recon_analysis,vraja.bank.recon.analysis,model_vraja_bank_recon_analysis,,1,1,1,1
+access_vraja_bank_recon_analysis_line,vraja.bank.recon.analysis.line,model_vraja_bank_recon_analysis_line,,1,1,1,1
+access_vraja_bank_recon_wizard,vraja.bank.recon.wizard,model_vraja_bank_recon_wizard,,1,1,1,1
+access_vraja_bank_recon_dashboard_data,vraja.bank.recon.dashboard.data,model_vraja_bank_recon_dashboard_data,,1,1,1,1

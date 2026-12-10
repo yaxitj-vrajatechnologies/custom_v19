@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="packeta_carrier_configuration" model="ir.ui.view">
+        <field name="name">Packeta Carrier Information</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='destination']" position="before">
+                <page string="Packeta Configuration" name="packeta_configuration"
+                      invisible="delivery_type != 'packeta'">
+                    <group>
+                        <group string="Service">
+                            <field name="packeta_delivery_mode" required="delivery_type == 'packeta'"/>
+                            <field name="packeta_carrier_ids" widget="many2many_tags"
+                                   invisible="packeta_delivery_mode == 'pudo'"
+                                   required="delivery_type == 'packeta' and packeta_delivery_mode != 'pudo'"
+                                   domain="[('pickup_points', '=', packeta_delivery_mode == 'carrier_pudo')]"
+                                   options="{'no_create': True}"/>
+                            <field name="packeta_sender_id"/>
+                            <field name="packeta_fixed_price"/>
+                            <field name="packeta_package_id"/>
+                            <field name="packeta_pickup_max_results" invisible="packeta_delivery_mode == 'home'"/>
+                            <field name="packeta_carrier_service" invisible="packeta_delivery_mode == 'pudo'"/>
+                            <field name="packeta_customs_ead" invisible="packeta_delivery_mode == 'pudo'"/>
+                        </group>
+                        <group string="Label">
+                            <field name="packeta_label_type" required="delivery_type == 'packeta'"/>
+                            <field name="packeta_label_format" invisible="packeta_label_type == 'zpl'"
+                                   required="delivery_type == 'packeta' and packeta_label_type == 'pdf'"/>
+                            <field name="packeta_label_offset" invisible="packeta_label_type == 'zpl'"/>
+                            <field name="packeta_zpl_dpi" invisible="packeta_label_type != 'zpl'"
+                                   required="delivery_type == 'packeta' and packeta_label_type == 'zpl'"/>
+                            <field name="packeta_use_courier_label"
+                                   invisible="packeta_delivery_mode == 'pudo'"/>
+                        </group>
+                        <group string="Options">
+                            <field name="packeta_adult_content" invisible="packeta_delivery_mode != 'pudo'"/>
+                            <field name="can_generate_return" invisible="1"/>
+                            <field name="return_label_on_delivery"/>
+                            <field name="get_return_label_from_portal" invisible="not return_label_on_delivery"/>
+                            <field name="packeta_return_send_email"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

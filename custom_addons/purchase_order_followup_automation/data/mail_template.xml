@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="email_template_purchase_vendor_followup" model="mail.template">
+        <field name="name">Vendor Purchase Order Follow-Up (30 Days)</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">Follow-up on Purchase Order {{ object.name }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+            <div style="font-family:Arial,sans-serif;font-size:14px;">
+                <p>Dear <t t-out="object.partner_id.name or 'Vendor'"/>,</p>
+                <p>We are following up regarding purchase order
+                   <strong><t t-out="object.name"/></strong>, which is still awaiting completion.</p>
+                <p>Please confirm the current status and expected delivery date.</p>
+                <p>Kindly reply directly to this email so your response is recorded against the purchase order.</p>
+                <p>Thank you,<br/><t t-out="object.company_id.name"/></p>
+            </div>
+        </field>
+    </record>
+</odoo>

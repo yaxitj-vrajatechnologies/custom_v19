@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mass_update_task_vt,mass.update.task.vt,mass_update_task_vt.model_mass_update_task_vt,,1,1,1,1

@@ -44,6 +44,10 @@
                     <group string="AI Response (Raw)">
                         <field name="executive_summary" nolabel="1"/>
                     </group>
+                    <group string="Additional Information (sent to AI)"
+                           invisible="not additional_info">
+                        <field name="additional_info" nolabel="1" readonly="1"/>
+                    </group>
                     <notebook>
                         <page string="Raw CSV Data">
                             <field name="raw_csv_data" widget="code" nolabel="1"/>

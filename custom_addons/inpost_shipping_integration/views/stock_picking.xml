@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inpost" model="ir.ui.view">
+        <field name="name">InPost Delivery Order</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="InPost" name="inpost_information" invisible="delivery_type != 'inpost'">
+                    <field name="delivery_type" invisible="1"/>
+                    <field name="inpost_use_locations" invisible="1"/>
+                    <group>
+                        <group string="Parcel Locker" invisible="not inpost_use_locations">
+                            <field name="inpost_point_id" options="{'no_create': True, 'no_open': True}"
+                                   readonly="inpost_shipment_ref"/>
+                            <field name="inpost_target_point"/>
+                            <button name="action_inpost_search_points" type="object" string="Search InPost Points"
+                                    class="btn-primary" colspan="2" invisible="inpost_shipment_ref"/>
+                        </group>
+                        <group string="Shipment">
+                            <field name="inpost_shipment_ref"/>
+                            <field name="inpost_shipment_status"/>
+                            <field name="inpost_dispatch_order_ref"/>
+                        </group>
+                    </group>
+                    <div class="d-flex flex-wrap gap-2 mb-3" invisible="not inpost_shipment_ref">
+                        <button name="action_inpost_update_status" type="object" string="Update InPost Status"
+                                class="btn-secondary"/>
+                        <button name="action_inpost_get_label" type="object" string="Get InPost Label"
+                                class="btn-secondary" invisible="not carrier_tracking_ref"/>
+                        <button name="action_inpost_create_dispatch_order" type="object"
+                                string="Create InPost Dispatch Order" class="btn-secondary"
+                                invisible="not carrier_tracking_ref or inpost_dispatch_order_ref"/>
+                        <button name="action_inpost_cancel_shipment" type="object" string="Cancel InPost Shipment"
+                                class="btn-secondary" invisible="carrier_tracking_ref"
+                                confirm="Cancel the InPost shipment that is still being processed?"/>
+                    </div>
+                    <field name="inpost_point_ids" readonly="1" invisible="not inpost_use_locations or not inpost_point_ids">
+                        <list decoration-success="is_selected">
+                            <field name="is_selected" column_invisible="1"/>
+                            <field name="name"/>
+                            <field name="location_description"/>
+                            <field name="street"/>
+                            <field name="zip"/>
+                            <field name="city"/>
+                            <field name="distance"/>
+                            <field name="opening_hours" optional="hide"/>
+                            <button name="action_inpost_select_point" type="object" string="Select"
+                                    icon="fa-check" invisible="is_selected or parent.inpost_shipment_ref"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_server_inpost_create_dispatch_order" model="ir.actions.server">
+        <field name="name">Create InPost Dispatch Order</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_inpost_create_dispatch_order()</field>
+    </record>
+</odoo>

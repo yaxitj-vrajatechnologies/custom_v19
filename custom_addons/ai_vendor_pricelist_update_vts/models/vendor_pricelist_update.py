@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 import base64
 import io
-import json
 import logging
 import re
 from datetime import date, datetime, timedelta
-from markupsafe import Markup, escape
 
 import requests
 
@@ -17,7 +15,6 @@ _logger = logging.getLogger(__name__)
 REFERENCE_COLUMNS = [
     ('vendor', 'Vendor'),
     ('product_template', 'Product Template'),
-    ('note', 'Note'),
     ('vendor_product_code', 'Vendor Product Code'),
     ('date_start', 'Start Date'),
     ('date_end', 'End Date'),
@@ -25,8 +22,6 @@ REFERENCE_COLUMNS = [
     ('min_qty', 'Quantity'),
     ('unit', 'Unit'),
     ('price', 'Unit Price'),
-    ('transport', 'Transport'),
-    ('autre_frais', 'Autre frais'),
     ('discount', 'Discount (%)'),
     ('delay', 'Lead Time'),
 ]
@@ -34,17 +29,15 @@ COLUMN_ALIASES = {key: [label.lower()] for key, label in REFERENCE_COLUMNS}
 COLUMN_ALIASES['vendor'].append('partner_id')
 COLUMN_ALIASES['vendor_product_code'].append('product_code')
 COLUMN_ALIASES['product_template'] += ['product_tmpl_id', 'product_template']
-COLUMN_ALIASES['note'].append('x_studio_note_tarif_achat')
 COLUMN_ALIASES['date_start'].append('date_start')
 COLUMN_ALIASES['date_end'].append('date_end')
 COLUMN_ALIASES['company'].append('company_id')
 COLUMN_ALIASES['min_qty'].append('min_qty')
 COLUMN_ALIASES['price'].append('price')
-COLUMN_ALIASES['transport'].append('x_studio_cout_transport_achat')
-COLUMN_ALIASES['autre_frais'] += ['x_studio_autre_frais_achat', 'x_studio_autre_frais_achats']
 COLUMN_ALIASES['discount'].append('discount')
 COLUMN_ALIASES['delay'].append('delay')
-COLUMN_ALIASES['id'] = ['id']
+# Only present in the AI result file (not in the generated pricelist file).
+COLUMN_ALIASES['note'] = ['note']
 
 PRODUCT_CODE_RE = re.compile(r'^\[(?P<code>[^\]]+)\]\s*(?P<name>.*)$')
 
@@ -67,8 +60,6 @@ class VendorPricelistUpdate(models.Model):
         'res.company', string='Company', default=lambda self: self.env.company,
         required=True,
     )
-    currency_id = fields.Many2one(related='company_id.currency_id', string='Currency', readonly=True)
-
     state = fields.Selection([
         ('draft', 'Draft'),
         ('file_generated', 'Pricelist File Generated'),
@@ -82,15 +73,6 @@ class VendorPricelistUpdate(models.Model):
     pricelist_filename = fields.Char(string='Pricelist Filename', copy=False)
     pricelist_line_count = fields.Integer(string='Pricelist Lines', readonly=True, copy=False)
     generated_date = fields.Datetime(string='Generated On', readonly=True, copy=False)
-    use_custom_pricelist_file = fields.Boolean(
-        string='Use Custom Pricelist File', copy=False,
-        help='Tick to upload your own pricelist file. It is used instead of the '
-             'auto-generated file for the AI analysis, and the changes made to its '
-             'Note column are copied to the matching Vendor Pricelist lines.',
-    )
-    custom_pricelist_file = fields.Binary(string='Custom Pricelist File', attachment=True, copy=False)
-    custom_pricelist_filename = fields.Char(string='Custom Pricelist Filename', copy=False)
-
     # -- Step 2: file uploaded back by the vendor ---------------------------
     vendor_file = fields.Binary(string="Vendor Pricelist File", attachment=True, copy=False)
     vendor_filename = fields.Char(string='Vendor File Name', copy=False)
@@ -106,8 +88,6 @@ class VendorPricelistUpdate(models.Model):
     # -- Step 3: AI analysis --------------------------------------------------
     ai_run_date = fields.Datetime(string='AI Run Date', readonly=True, copy=False)
 
-    ai_response = fields.Text(string='AI Response', readonly=True, copy=False)
-
     error_message = fields.Text(string='Error Details', readonly=True, copy=False)
 
     line_ids = fields.One2many(
@@ -120,10 +100,13 @@ class VendorPricelistUpdate(models.Model):
     )
     matched_count = fields.Integer(compute='_compute_line_counts', string='Matched')
     unmatched_count = fields.Integer(compute='_compute_line_counts', string='Unmatched')
-    matched_count = fields.Integer(compute='_compute_line_counts', string='Matched')
-    unmatched_count = fields.Integer(compute='_compute_line_counts', string='Unmatched')
 
     applied_date = fields.Datetime(string='Applied On', readonly=True, copy=False)
+
+    ai_response = fields.Text(
+        string='AI Response', readonly=True, copy=False,
+        help='Text message returned by the AI along with the generated file.',
+    )
 
     ai_result_file = fields.Binary(string='AI Result File', attachment=True, copy=False)
     ai_result_filename = fields.Char(string='AI Result Filename', copy=False)
@@ -132,10 +115,6 @@ class VendorPricelistUpdate(models.Model):
     ai_agent_id = fields.Many2one(
         'ai.agent', string='AI Agent',
         help='The Odoo AI Agent whose configured LLM Model will be used for this analysis.',
-    )
-    control_summary_html = fields.Html(
-        string='AI Control Summary', sanitize=False, copy=False,
-        help='Readable summary of the CONTROL sheet from the AI result file.',
     )
 
     @api.depends('line_ids.matched', 'unmatched_line_ids.matched')
@@ -148,9 +127,9 @@ class VendorPricelistUpdate(models.Model):
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
         if 'prompt' in fields_list and not res.get('prompt'):
-            default_prompt = self.env['ai.prompt.vts'].search([], limit=1).ai_prompt
+            default_prompt = self.env['ai.prompt.vts'].get_prompt_text()
             if default_prompt:
-                res['prompt'] = default_prompt
+                res['prompt'] = default_prompt.replace('{{COMPANY_NAME}}', self.env.company.name or '')
         return res
 
     @api.model_create_multi
@@ -178,7 +157,7 @@ class VendorPricelistUpdate(models.Model):
         ])
 
         xlsx_data = self._build_pricelist_xlsx(supplierinfos)
-        filename = 'IMPORT EXPORT TARIFS FOURNISSEURS.xlsx'
+        filename = 'SUPPLIER PRICELIST IMPORT EXPORT.xlsx'
 
         self.write({
             'pricelist_file': base64.b64encode(xlsx_data),
@@ -194,8 +173,8 @@ class VendorPricelistUpdate(models.Model):
         return True
 
     def _build_pricelist_xlsx(self, supplierinfos):
-        """Build the XLSX content, columns in the exact order/labels used by
-        the     template."""
+        """Build the XLSX content, columns in the order/labels of
+        REFERENCE_COLUMNS."""
         try:
             import openpyxl
             from openpyxl.styles import Font
@@ -215,7 +194,6 @@ class VendorPricelistUpdate(models.Model):
             row = [
                 line.partner_id.display_name or '',
                 line.product_tmpl_id.display_name or '',
-                getattr(line, 'x_studio_note_tarif_achat', '') or '',
                 line.product_code or '',
                 line.date_start.strftime('%Y-%m-%d') if line.date_start else '',
                 line.date_end.strftime('%Y-%m-%d') if line.date_end else '',
@@ -223,8 +201,6 @@ class VendorPricelistUpdate(models.Model):
                 line.min_qty,
                 line.product_uom_id.display_name if line.product_uom_id else '',
                 line.price,
-                line.x_studio_cout_transport_achat or 0.0,
-                line.x_studio_autre_frais_achats or 0.0,
                 line.discount if hasattr(line, 'discount') else 0.0,
                 line.delay,
             ]
@@ -253,6 +229,17 @@ class VendorPricelistUpdate(models.Model):
                             return ann.get('file_id'), ann.get('container_id'), ann.get('filename')
         return None, None, None
 
+    @staticmethod
+    def _extract_output_text(data):
+        texts = []
+        for item in data.get('output', []):
+            if item.get('type') != 'message':
+                continue
+            for block in item.get('content', []):
+                if block.get('type') == 'output_text' and block.get('text'):
+                    texts.append(block['text'])
+        return '\n'.join(texts)
+
     def action_run_ai_analysis(self):
         self.ensure_one()
         if not self.pricelist_file:
@@ -268,27 +255,20 @@ class VendorPricelistUpdate(models.Model):
 
         # Clear any previous run.
         (self.line_ids | self.unmatched_line_ids).unlink()
-        self.write({'error_message': False})
+        self.write({'error_message': False, 'ai_response': False})
 
         try:
-            if self.use_custom_pricelist_file:
-                self._sync_notes_from_custom_file()
-
             vendor_raw_bytes = base64.b64decode(self.vendor_file)
             vendor_file_id = self._upload_file_to_openai(openai_api_key, vendor_raw_bytes, self.vendor_filename)
 
-            if self.use_custom_pricelist_file:
-                pricelist_file, pricelist_filename = self.custom_pricelist_file, self.custom_pricelist_filename
-            else:
-                pricelist_file, pricelist_filename = self.pricelist_file, self.pricelist_filename
-            pricelist_raw_bytes = base64.b64decode(pricelist_file)
-            pricelist_file_id = self._upload_file_to_openai(openai_api_key, pricelist_raw_bytes, pricelist_filename)
+            pricelist_raw_bytes = base64.b64decode(self.pricelist_file)
+            pricelist_file_id = self._upload_file_to_openai(openai_api_key, pricelist_raw_bytes, self.pricelist_filename)
 
-            prompt = self.prompt
-            if not prompt:
+            if not self.prompt:
                 raise UserError(_('No AI Prompt set on this record. Please enter the required prompt instruction for AI'))
+            prompt = self.prompt.replace('{{COMPANY_NAME}}', self.company_id.name or '')
 
-            result_file_id, container_id, ai_filename, ai_usage = self._call_openai(
+            result_file_id, container_id, ai_filename, ai_usage, ai_text = self._call_openai(
                 openai_api_key, prompt, [pricelist_file_id, vendor_file_id])
 
             result_bytes = self.download_openai_file(openai_api_key, result_file_id, container_id)
@@ -298,7 +278,7 @@ class VendorPricelistUpdate(models.Model):
 
             self.write({
                 'ai_run_date': fields.Datetime.now(),
-                # 'ai_prompt': prompt,
+                'ai_response': ai_text or False,
                 'ai_result_file': base64.b64encode(result_bytes),
                 'ai_result_filename': result_filename,
                 'ai_total_tokens': ai_usage.get('total_tokens') or 0,
@@ -309,9 +289,7 @@ class VendorPricelistUpdate(models.Model):
             self.write({
                 'state': 'ai_done',
                 'error_message': False,
-                'control_summary_html': self._build_control_html(result_bytes),
             })
-            # self._log_ai_run('success')
 
             attachment = self.env['ir.attachment'].create({
                 'name': result_filename,
@@ -333,7 +311,6 @@ class VendorPricelistUpdate(models.Model):
                 'state': 'error',
                 'error_message': str(exc),
             })
-            # self._log_ai_run('failed', str(exc))
             self.message_post(body=_('AI analysis failed: %s') % str(exc))
 
         return True
@@ -346,38 +323,8 @@ class VendorPricelistUpdate(models.Model):
             data={'purpose': 'user_data'},
             timeout=60,
         )
-     
         self._raise_for_http_error(resp, _('OpenAI (file upload)'))
         return resp.json()['id']
-
-    def _sync_notes_from_custom_file(self):
-        """Copy the Note of each row of the uploaded pricelist file to the Vendor
-        Pricelist lines (product.supplierinfo) of the same vendor and product."""
-        self.ensure_one()
-        import openpyxl
-
-        wb = openpyxl.load_workbook(io.BytesIO(base64.b64decode(self.custom_pricelist_file)), data_only=True)
-        ws = wb['Vendor Pricelist'] if 'Vendor Pricelist' in wb.sheetnames else wb.worksheets[0]
-        rows = list(ws.iter_rows(values_only=True))
-
-        header = [str(h).strip().lower() if h else '' for h in rows[0]] if rows else []
-        if 'product template' not in header or 'note' not in header:
-            raise UserError(_('The custom pricelist file must contain the "Product Template" and "Note" columns.'))
-        product_idx = header.index('product template')
-        note_idx = header.index('note')
-
-        supplierinfos = self.env['product.supplierinfo'].sudo().search([('partner_id', '=', self.vendor_id.id)])
-        updated = set()
-        for row in rows[1:]:
-            product = str(row[product_idx] or '').strip()
-            note = str(row[note_idx] or '').strip()
-            lines = supplierinfos.filtered(lambda s: s.product_tmpl_id.display_name == product)
-            lines.write({'x_studio_note_tarif_achat': note or False})
-            updated.update(lines.ids)
-
-        self.message_post(
-            body=_('Notes synced from the custom pricelist file: %s pricelist line(s) updated.') % len(updated))
-        return True
 
     def _call_openai(self, openai_api_key, prompt, file_id=None):
         if not openai_api_key:
@@ -408,17 +355,13 @@ class VendorPricelistUpdate(models.Model):
         output_file_id, container_id, output_filename = self._extract_output_file_id(data)
         usage = data.get('usage') or {}
 
+        message_text = self._extract_output_text(data)
+
         if not output_file_id:
-            message_text = ''
-            for item in data.get('output', []):
-                if item.get('type') != 'message':
-                    continue
-                for block in item.get('content', []):
-                    if block.get('type') == 'output_text':
-                        message_text = block.get('text', '')
+            self.write({'ai_response': message_text or False})
             raise UserError(_('The AI did not return a generated file. Response text: %s') % message_text)
 
-        return output_file_id, container_id, output_filename, usage
+        return output_file_id, container_id, output_filename, usage, message_text
 
     def download_openai_file(self, openai_api_key, file_id, container_id=None):
         if container_id:
@@ -573,12 +516,10 @@ class VendorPricelistUpdate(models.Model):
 
             product_tmpl, display_name = self._resolve_product_template(get(row, 'product_template'))
             uom = self._resolve_uom(get(row, 'unit'), product_tmpl)
-            is_closure = bool(get(row, 'id'))
 
             Line.create({
                 'update_id': self.id,
-                'is_closure': is_closure,
-                'matched': (not is_closure) and bool(product_tmpl),
+                'matched': bool(product_tmpl),
                 'vendor_product_code': get(row, 'vendor_product_code'),
                 'product_name': display_name or False,
                 'product_tmpl_id': product_tmpl.id if product_tmpl else False,
@@ -586,13 +527,10 @@ class VendorPricelistUpdate(models.Model):
                 'quantity': self._to_float(get(row, 'min_qty')),
                 'uom_id': uom.id if uom else False,
                 'discount': self._to_float(get(row, 'discount')),
-                'transport_cost': self._to_float(get(row, 'transport')),
-                'autre_frais': self._to_float(get(row, 'autre_frais')),
                 'delay': self._to_float(get(row, 'delay')),
                 'date_start': self._to_date(get(row, 'date_start')),
                 'date_end': self._to_date(get(row, 'date_end')),
                 'note': get(row, 'note'),
-                'match_reason': _('Certain match | Unit: %s') % (get(row, 'unit') or _('not specified')),
             })
 
         # --- UNMATCHED PRODUCTS -> Unmatched Products tab (matched=False) ---
@@ -611,7 +549,6 @@ class VendorPricelistUpdate(models.Model):
 
                 Line.create({
                     'update_id': self.id,
-                    'is_closure': False,
                     'matched': False,
                     'vendor_product_code': uget(row, 'vendor_product_code'),
                     'product_name': product_name,
@@ -620,94 +557,14 @@ class VendorPricelistUpdate(models.Model):
                     'quantity': self._to_float(uget(row, 'min_qty')),
                     'uom_id': uom.id if uom else False,
                     'discount': self._to_float(uget(row, 'discount')),
-                    'transport_cost': self._to_float(uget(row, 'transport')),
-                    'autre_frais': self._to_float(uget(row, 'autre_frais')),
                     'delay': self._to_float(uget(row, 'delay')),
                     'date_start': self._to_date(uget(row, 'date_start')),
                     'date_end': self._to_date(uget(row, 'date_end')),
                     'note': uget(row, 'note'),
-                    'match_reason': _('Unmatched / needs review | Unit: %s') % (
-                        uget(row, 'unit') or _('not specified')),
                 })
 
         if not import_rows and not unmatched_rows:
             raise UserError(_('The AI-generated file is empty.'))
-
-    def _build_control_html(self, xlsx_bytes):
-        """Render the AI result file's CONTROL sheet as readable HTML.
-        Repeated keys (e.g. multiple 'Needs review' rows) are grouped into
-        a bullet list under a single row instead of duplicating the row."""
-        try:
-            import openpyxl
-        except ImportError:
-            raise UserError(_('The "openpyxl" python library is required to read the AI result file.'))
-
-        wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), data_only=True)
-        sheet_name = next((s for s in wb.sheetnames if s.strip().lower() == 'control'), None)
-        if not sheet_name:
-            return Markup('<p class="text-muted">%s</p>') % _('No CONTROL sheet found in the AI result file.')
-
-        ws = wb[sheet_name]
-        rows = list(ws.iter_rows(values_only=True))
-        if not rows:
-            return Markup('<p class="text-muted">%s</p>') % _('The CONTROL sheet is empty.')
-
-        # Skip the ('Field', 'Value') header row if present.
-        data_rows = rows[1:] if rows[0] and str(rows[0][0]).strip().lower() == 'field' else rows
-
-        ordered_keys = []
-        grouped = {}
-        for row in data_rows:
-            if not row or row[0] in (None, ''):
-                continue
-            key = str(row[0]).strip()
-            raw_value = row[1] if len(row) > 1 else None
-            value = '' if raw_value is None else str(raw_value).strip()
-            if key not in grouped:
-                grouped[key] = []
-                ordered_keys.append(key)
-            if value:
-                grouped[key].append(value)
-
-        if not ordered_keys:
-            return Markup('<p class="text-muted">%s</p>') % _('No control data found in the AI result file.')
-
-        def esc(text):
-            # Escape then convert newlines so multi-line cell values render
-            # correctly instead of collapsing onto one line.
-            return str(escape(text)).replace('\n', '<br/>')
-
-        rows_html = []
-        for key in ordered_keys:
-            values = grouped[key]
-            label = esc(key)
-            if not values:
-                value_html = ''
-            elif len(values) == 1:
-                value_html = esc(values[0])
-            else:
-                items = ''.join('<li>%s</li>' % esc(v) for v in values)
-                value_html = '<ul style="margin:0; padding-left:18px;">%s</ul>' % items
-            rows_html.append(
-                '<tr>'
-                '<td style="padding:6px 10px; border:1px solid #ddd; font-weight:600; '
-                'white-space:nowrap; vertical-align:top; background:#fafafa;">%s</td>'
-                '<td style="padding:6px 10px; border:1px solid #ddd; vertical-align:top;">%s</td>'
-                '</tr>' % (label, value_html)
-            )
-
-        html = (
-                   '<div style="font-family: -apple-system, Helvetica, Arial, sans-serif;">'
-                   '<table style="width:100%%; border-collapse:collapse; font-size:13px;">'
-                   '<thead><tr>'
-                   '<th style="text-align:left; padding:6px 10px; border:1px solid #ddd; background:#eee; width:28%%;">%s</th>'
-                   '<th style="text-align:left; padding:6px 10px; border:1px solid #ddd; background:#eee;">%s</th>'
-                   '</tr></thead>'
-                   '<tbody>%s</tbody>'
-                   '</table></div>'
-               ) % (esc(_('Field')), esc(_('Value')), ''.join(rows_html))
-
-        return Markup(html)
 
     # =========================================================================
     # STEP 4 - Apply the AI result to the Vendor Pricelist
@@ -737,8 +594,6 @@ class VendorPricelistUpdate(models.Model):
                 'min_qty': line.quantity or 0.0,
                 'product_uom_id': uom.id if uom else False,
                 'discount': line.discount,
-                'x_studio_cout_transport_achat': line.transport_cost,
-                'x_studio_autre_frais_achats': line.autre_frais,
                 'delay': line.delay,
                 'date_end': line.date_end or False,
             }
@@ -761,8 +616,6 @@ class VendorPricelistUpdate(models.Model):
                     'min_qty': line.quantity or 0.0,
                     'product_uom_id': line.uom_id.id if line.uom_id else False,
                     'discount': line.discount,
-                    'x_studio_cout_transport_achat': line.transport_cost,
-                    'x_studio_autre_frais_achats': line.autre_frais,
                     'delay': line.delay,
                 })
                 line.write({'apply_state': 'created', 'applied_supplierinfo_id': new_line.id})
@@ -840,8 +693,6 @@ class VendorPricelistUpdate(models.Model):
                 'min_qty': line.quantity or 0.0,
                 'product_uom_id': uom.id if uom else False,
                 'discount': line.discount,
-                'x_studio_cout_transport_achat': line.transport_cost,
-                'x_studio_autre_frais_achats': line.autre_frais,
                 'delay': line.delay,
                 'date_end': line.date_end or False,
             }
@@ -865,8 +716,6 @@ class VendorPricelistUpdate(models.Model):
                     'min_qty': line.quantity or 0.0,
                     'product_uom_id': uom.id if uom else False,
                     'discount': line.discount,
-                    'x_studio_cout_transport_achat': line.transport_cost,
-                    'x_studio_autre_frais_achats': line.autre_frais,
                     'delay': line.delay,
                 })
                 apply_state = 'created'

@@ -67,11 +67,6 @@ class Partner(models.Model):
                 "PhoneType": "DEFAULT",
                 "PhoneNumber": partner.phone
             })
-        # if partner.mobile:
-        #     phones.append({
-        #         "PhoneType": "MOBILE",
-        #         "PhoneNumber": partner.mobile
-        #     })
 
         child_contacts = partner.child_ids.filtered(
             lambda c: c.type in ('contact', 'invoice')

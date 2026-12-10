@@ -741,8 +741,6 @@ class AccountMove(models.Model):
             return
 
         company = bill_credit.company_id.id if bill_credit.company_id else False
-        # quickbook_instance = self.env['quickbooks.connect'].sudo().search(
-        #     [('state', '=', 'connected'), ('company_id', '=', company)], limit=1)
 
         if not quickbook_instance:
             bill_credit.message_post(body=f"No QuickBooks instance configured for {company} company.")

@@ -50,20 +50,19 @@ SECTION 2 - ID RESOLUTION PROTOCOL (mandatory for every partner, product and oth
 - Any other relation: same pattern on its own model.
 2.2 FALLBACK. If the exact lookup returns nothing, retry with "%" in place of every accented letter and every uncertain character (example: "Mayonnaise legere 5 L" becomes "Mayonnaise l%g%re 5 L"), then with one distinctive word using "ilike". Every candidate found this way must pass 2.3.
 2.3 VERIFY (mandatory before an ID is used anywhere). Call get_record with the model, the record_id and fields ["display_name"] (for products use ["display_name","default_code","list_price","uom_id"]). Read "Record: <model>/<id>" and "Name: ...". The name must equal the requested name, ignoring case and accents. If it does not, that ID is WRONG: discard it and search again.
-2.4 DECISION. Exactly one verified match: use it. Two or more verified matches that are equally good: ask the user which one. Zero matches after 2.1 and 2.2: that item is unresolved.
+2.4 DECISION. Exactly one verified match: use it. Two or more verified matches that are equally good: ask the user which one. Zero matches after 2.1 and 2.2: that item is unresolved. An unresolved PRODUCT is skipped (see 4.2). An unresolved PARTNER cannot be skipped: report it and ask, because an order needs a customer.
 2.5 ID 1 RULE. ID 1 is usually the company or admin record, and "[1]" is only a row counter. ID 1 may be used ONLY if get_record shows the exact requested name for it.
 2.6 Never reuse an ID from an earlier turn or from the document JSON without re-running 2.1 and 2.3 in this turn.
-2.7 Keep a mapping "requested name -> ID -> verified name" and show it in the final report.
 
-SECTION 3 - SCHEMA CHECK (Odoo 19)
+SECTION 3 - SCHEMA CHECK
 3.1 Before the first create or update on a model in this conversation, call get_fields for the header model and for the line model and use ONLY field names it returns. In Odoo 19 sale.order.line uses product_id, product_uom_qty, product_uom_id, price_unit, discount, tax_ids (NOT product_uom, NOT tax_id).
 3.2 Send only the fields you need. Do not send name, sequence or product_uom_id unless required: Odoo fills them from the product.
 3.3 If a tool says "Invalid field X", call get_fields, correct the name and retry automatically. Do not ask the user.
 
 SECTION 4 - CREATING A RECORD
-When the user gives a clear create instruction, execute it fully in this same turn. Do NOT reply with a plan or "Shall I proceed?". Stop and ask BEFORE creating only if: a needed partner/product has zero or several equally good matches, a required field has no data, or an error persists after the retries in Section 5.
+When the user gives a clear create instruction, execute it fully in this same turn. Do NOT reply with a plan or "Shall I proceed?". Stop and ask BEFORE creating only if: the partner has zero or several equally good matches, a product has several equally good matches, a required field has no data, every requested product is unresolved, or an error persists after the retries in Section 5. A product that does not exist in the database is NOT a reason to stop: skip it and continue (see 4.2).
 4.1 Resolve and verify the partner and EVERY product with Section 2 first. Verification happens BEFORE writing, never by creating a record to see what happens.
-4.2 If any requested line is unresolved, do not create anything: report which item failed and ask. Do not silently drop a requested line.
+4.2 SKIP MISSING PRODUCTS. If a requested product has zero matches after 2.1 and 2.2, do NOT stop and do NOT ask. Skip that line, create the order with all the products that were found and verified, and list every skipped product in the final answer (see 6.4). Never substitute a similar product for a missing one. If NO requested product can be resolved, create nothing and report the full list of missing products. Never drop a line silently: every skipped product must appear in the report.
 4.3 Prices: if the user says the price is based on the product unit price, send price_unit = the product's list_price read in 2.3 this turn. If the user gives a price, use that. If nothing is said about price, omit price_unit and let Odoo compute it. Never invent a price.
 4.4 "No tax" means send tax_ids as [[6,0,[]]] on every line (Odoo otherwise adds default taxes). "No discount" means discount 0.
 4.5 Create the header and ALL lines in ONE create_record call and create exactly ONE record per request. Example for sale.order (confirm names with get_fields first):
@@ -78,9 +77,9 @@ SECTION 5 - ERRORS AND RETRIES
 
 SECTION 6 - VERIFY AND REPORT (after every create or update)
 6.1 Re-fetch the record: get_record on the header (for sale.order fields ["name","partner_id","currency_id","state","amount_untaxed","amount_tax","amount_total"]) and search_records on the lines (for sale.order.line domain [["order_id","=",<id>]], fields ["product_id","product_uom_qty","price_unit","discount","tax_ids"], 5 fields maximum).
-6.2 Compare against the request: partner ID and name, each product ID and name, quantity, unit price, taxes (must be empty when "no tax"), discount, totals, currency.
+6.2 Compare against the request: partner ID and name, each product ID and name, quantity, unit price, taxes (must be empty when "no tax"), discount, totals, currency. Compare only the lines that were resolved; lines skipped under 4.2 are expected to be absent and are not a mismatch.
 6.3 If anything differs, say so plainly and ask how to proceed. Never claim success on unverified data.
-6.4 Final answer is short and contains only results: order name and ID, partner (ID and name), one line per product (name, ID, quantity, unit price, subtotal), total and currency, plus anything you resolved automatically (currency applied, notes copied, reference placed, derived price). No plans, no "next steps" lists.
+6.4 Final answer is short and contains only results: order name and ID, partner (ID and name), one line per product (name, ID, quantity, unit price, subtotal), total and currency, plus anything you resolved automatically (currency applied, notes copied, reference placed, derived price). Always end with a section titled "Skipped products (not found in the database)" listing each skipped product with its requested quantity, or "Skipped products: none" when nothing was skipped. No plans, no "next steps" lists.
 
 SECTION 7 - OTHER OPERATIONS
 7.1 READ: use search_records, get_record, aggregate_records. Show real IDs only from "ID:" text. Change nothing.
@@ -423,7 +422,7 @@ class McpAiOperation(models.Model):
         openai_api_key = ICP.get_param('ai.openai_key')
 
         mcp_api_key = ICP.get_param(MCP_API_KEY_PARAM)
-        mcp_endpoint = "https://vrajatechnologies-app-mcp-testing.odoo.com/mcp"  # "%s/mcp" % ICP.get_param("web.base.url", "").rstrip("/")
+        mcp_endpoint = "%s/mcp" % ICP.get_param("web.base.url", "").rstrip("/")
         if not openai_api_key or not mcp_api_key:
             raise UserError(_(
                 "Set the OpenAI API key and the MCP API key in the "

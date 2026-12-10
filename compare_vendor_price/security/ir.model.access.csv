@@ -1,5 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_price_enquiry,price.enquiry,model_price_enquiry,base.group_user,1,1,1,1
-access_price_enquiry_line,price.enquiry.line,model_price_enquiry_line,base.group_user,1,1,1,1
-access_price_quotation,price.quotation,model_price_quotation,base.group_user,1,1,1,1
-access_price_quotation_line,price.quotation.line,model_price_quotation_line,base.group_user,1,1,1,1

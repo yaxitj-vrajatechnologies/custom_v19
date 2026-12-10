@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
 {
     # App information
-    'name': 'WhatsApp Notification | WhatsApp Alerts | WhatsApp Marketing',
+    'name': 'WhatsApp Notification | WhatsApp Alerts | WhatsApp Marketing | WhatsApp marketing automation Odoo | send offers on WhatsApp Odoo | invoice reminder WhatsApp Odoo | Overdue Invoice Notification | automated WhatsApp follow-ups | WhatsApp marketing for ecommerce  | Recover Carts, Send Offers & Reminders via WhatsApp in Odoo | Boost Sales with Automated WhatsApp Alerts & Campaigns',
     'category': 'Website',
     'version': '19.0.1.0',
-    'summary': """
-            Send automated WhatsApp Notifications to customers for abandoned carts, festival offers, new product launches, discount coupons, personalized pricing, and overdue invoices
+    'summary': '''Send automated WhatsApp Notifications to customers for abandoned carts, festival offers, new product launches, discount coupons, personalized pricing, and overdue invoices
             Auto Reminder After X Hours (Abandoned Cart): Automatically notify customers who added products to their cart but did not complete the purchase within a specified time.
             Festival Offers: Notify special customers about festival offers and discounts on configured dates.
             New Product Launch: Send notifications to customers about newly launched products on specified dates.
@@ -22,8 +21,11 @@
             Automated Messaging Workflow
             Abandoned Cart WhatsApp Reminder
             Odoo E-commerce Notifications
-            vraja_featured_apps
-            """,
+            WhatsApp alerts for order and payment updates
+            send invoice payment reminders via WhatsApp Odoo
+	    automate WhatsApp marketing campaigns in Odoo
+            WhatsApp alerts for product launches and offers in Odoo
+            vraja_featured_apps''',
     'license': 'OPL-1',
     'description': "",
 

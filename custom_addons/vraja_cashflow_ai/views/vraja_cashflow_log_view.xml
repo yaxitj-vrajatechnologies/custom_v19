@@ -59,7 +59,8 @@
                                        decoration-success="status == 'success'"
                                        decoration-danger="status == 'failed'"
                                        readonly="1"/>
-                                <field name="llm_model_used" readonly="1"/>
+                                <field name="ai_provider" readonly="1"/>
+                                <field name="ai_llm_model" readonly="1"/>
                             </group>
                             <group>
                                 <field name="cashflow_analysis_id" readonly="1"/>

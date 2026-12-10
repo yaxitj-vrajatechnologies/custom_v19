@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rebate_agreement_user,rebate.agreement.user,model_supplier_rebate_agreement,group_rebate_user,1,1,1,0
+access_quarterly_rebate_user,quarterly.rebate.user,model_supplier_quarterly_rebate,group_rebate_user,1,1,1,1
+access_rebate_po_user,rebate.purchase.user,model_supplier_rebate_purchase_line,group_rebate_user,1,1,1,1
+access_rebate_bill_user,rebate.bill.user,model_supplier_rebate_bill_line,group_rebate_user,1,1,1,1
+access_rebate_apply_wizard,rebate.apply.wizard,model_supplier_rebate_apply_credit,group_rebate_user,1,1,1,1

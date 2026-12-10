@@ -145,4 +145,3 @@ class ProductTemplate(models.Model):
     def export_product_to_xero(self,instance):
         for product in self:
             product.export_product_to_xr(instance)
-
