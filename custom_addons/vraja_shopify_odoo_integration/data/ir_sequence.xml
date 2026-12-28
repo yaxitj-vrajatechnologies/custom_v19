@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data noupdate="1"><record id="seq_shopify_log" model="ir.sequence">
+            <field name="name">shopify log seq</field>
+            <field name="code">shopify.log</field>
+            <field name="padding">5</field>
+            <field name="prefix">Process-</field>
+            <field name="company_id" eval="False"/>
+        </record>
+<record id="seq_shopify_order_queue" model="ir.sequence">
+            <field name="name">shopify order queue seq</field>
+            <field name="code">order.data.queue</field>
+            <field name="padding">5</field>
+            <field name="prefix">Order/Queue/</field>
+            <field name="company_id" eval="False"/>
+        </record>
+<record id="seq_product_queue" model="ir.sequence">
+            <field name="name">shopify product queue seq</field>
+            <field name="code">product.data.queue</field>
+            <field name="padding">5</field>
+            <field name="prefix">Product/Queue/</field>
+            <field name="company_id" eval="False"/>
+        </record>
+<record id="seq_inventory_queue" model="ir.sequence">
+            <field name="name">shopify inventory queue seq</field>
+            <field name="code">inventory.data.queue</field>
+            <field name="padding">5</field>
+            <field name="prefix">Inventory/Queue/</field>
+            <field name="company_id" eval="False"/>
+        </record>
+<record id="seq_shopify_customer_queue" model="ir.sequence">
+                <field name="name">shopify customer queue seq</field>
+                <field name="code">customer.data.queue</field>
+                <field name="padding">5</field>
+                <field name="prefix">Customer/Queue/</field>
+                <field name="company_id" eval="False"/>
+            </record>
+</data>
+</odoo>

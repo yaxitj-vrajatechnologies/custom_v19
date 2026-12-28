@@ -49,6 +49,8 @@ class StockPicking(models.Model):
     tnt_fr_carrier_insurance = fields.Boolean(related='carrier_id.tnt_fr_insurance', string="TNT Carrier Insurance")
     tnt_fr_carrier_dangerous_goods = fields.Boolean(related='carrier_id.tnt_fr_dangerous_goods',
                                                     string="TNT Carrier Dangerous Goods")
+    tnt_fr_carrier_validate_address = fields.Boolean(related='carrier_id.tnt_fr_validate_address',
+                                                     string="TNT Carrier Validate Address")
 
     @api.depends('sale_id.currency_id', 'company_id.currency_id')
     def _compute_tnt_fr_currency_id(self):

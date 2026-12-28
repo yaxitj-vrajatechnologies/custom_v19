@@ -1,0 +1,20 @@
+<odoo noupdate="1">
+    <record id="mail_template_shopify_failure" model="mail.template">
+        <field name="name">Shopify Integration Failure / Recovery</field>
+        <field name="model_id" ref="model_shopify_failure_alert"/>
+        <field name="subject">{{ 'Resolved' if object.recovery else 'Shopify integration failed' }} – {{ object.instance_id.name }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Hello,</p>
+                <p t-if="object.recovery">The following Shopify integration operation(s) have recovered.</p>
+                <p t-else="">The following Shopify integration operation(s) require attention in Odoo.</p>
+                <p><strong>Store:</strong> <t t-out="object.instance_id.name"/></p>
+                <p><strong>Last failure:</strong> <t t-out="object.last_failure"/></p>
+                <pre style="white-space: pre-wrap;"><t t-out="object.summary"/></pre>
+                <p><a t-att-href="'/odoo/shopify.failure.alert/%s' % object.id">View alert and linked transaction log</a> (Odoo sign-in required).</p>
+                <p>Regards,<br/>Shopify Odoo Integration</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+</odoo>

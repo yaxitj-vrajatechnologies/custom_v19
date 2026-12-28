@@ -12,6 +12,8 @@ class SaleOrder(models.Model):
     tnt_fr_set_pickup_point_id = fields.Many2one(comodel_name='tnt.pickup.point', copy=False,
                                                  help="Set Pickup Point As Location",
                                                  string="Locations")
+    tnt_fr_carrier_use_locations = fields.Boolean(related='carrier_id.tnt_fr_use_locations',
+                                                  string="TNT Carrier Use Pickup Point locations")
 
     def _tnt_fr_set_selected_location(self):
         self.ensure_one()

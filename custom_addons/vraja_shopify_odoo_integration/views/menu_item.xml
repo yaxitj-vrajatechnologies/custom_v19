@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><menuitem id="shopify_instance_integration" name="Shopify Connector" action="action_shopify_instance_integration" web_icon="vraja_shopify_odoo_integration,static/description/icon.png"/>
+<menuitem id="dashboard_menu" name="Dashboard" parent="vraja_shopify_odoo_integration.shopify_instance_integration" action="action_shopify_instance_integration" sequence="-1"/>
+<menuitem id="shopify_configuration_menu" name="Configuration" parent="vraja_shopify_odoo_integration.shopify_instance_integration" sequence="10"/>
+<menuitem id="shopify_configuration_sub_menu" name="Instance" action="action_shopify_instance_integrations" parent="vraja_shopify_odoo_integration.shopify_configuration_menu"/>
+<menuitem id="workflow_automation" name="Sale Auto Workflow" action="action_order_workflow_automation" parent="vraja_shopify_odoo_integration.shopify_configuration_menu"/>
+<menuitem id="shopify_financial_status_configuration" name="Financial Status" action="action_shopify_financial_status_configuration" parent="vraja_shopify_odoo_integration.shopify_configuration_menu"/>
+<menuitem id="shopify_location" name="Shopify Locations" action="action_shopify_location" parent="vraja_shopify_odoo_integration.shopify_configuration_menu"/>
+<menuitem id="shopify_payment_gateway" name="Payment Gateway" action="action_shopify_payment_gateway" parent="vraja_shopify_odoo_integration.shopify_configuration_menu"/>
+<menuitem id="process_menu" name="Process" parent="vraja_shopify_odoo_integration.shopify_instance_integration" sequence="2"/>
+<menuitem id="menu_order_queue" name="Unshipped Order Queue" parent="vraja_shopify_odoo_integration.process_menu" sequence="0" action="action_shopify_order_process"/>
+<menuitem id="menu_shipped_order_queue" name="Shipped Order Queue" parent="vraja_shopify_odoo_integration.process_menu" sequence="1" action="action_shopify_shipped_order_process"/>
+<menuitem id="menu_product_queue" name="Product Queue" parent="vraja_shopify_odoo_integration.process_menu" sequence="2" action="action_shopify_product_process"/>
+<menuitem id="menu_customer_queue" name="Customer Queue" parent="vraja_shopify_odoo_integration.process_menu" sequence="3" action="action_shopify_customer_queue"/>
+<menuitem id="menu_inventory_queue" name="Export Inventory Queue" parent="vraja_shopify_odoo_integration.process_menu" sequence="4" action="action_shopify_inventory_process"/>
+<menuitem id="sale_order_menu" name="Sales" parent="vraja_shopify_odoo_integration.shopify_instance_integration" sequence="0"/>
+<menuitem id="order_listing_submenu" name="Order" parent="sale_order_menu" sequence="0" action="shopify_sale_order_action"/>
+<menuitem id="customer_listing_submenu" name="Customers" parent="sale_order_menu" sequence="1" action="shopify_res_partner_action"/>
+<menuitem id="product_listing_menu" name="Products" parent="vraja_shopify_odoo_integration.shopify_instance_integration" sequence="1"/>
+<menuitem id="product_listing_submenu" name="Product Listing" parent="vraja_shopify_odoo_integration.product_listing_menu" sequence="0" action="action_shopify_product_listing"/>
+<menuitem id="shopify_product_listing_items_menu" name="Product Listing Items" parent="vraja_shopify_odoo_integration.product_listing_menu" action="shopify_product_listing_item_action"/>
+<menuitem id="log_menu" name="Log" parent="vraja_shopify_odoo_integration.shopify_instance_integration" sequence="3"/>
+<menuitem id="menu_shopify_log" name="Log Book" parent="vraja_shopify_odoo_integration.log_menu" sequence="0" action="action_shopify_log"/>
+<menuitem id="menu_shopify_log_line" name="Log Book Line" parent="vraja_shopify_odoo_integration.log_menu" sequence="1" action="action_shopify_log_line"/>
+<menuitem id="menu_graphql_outbound_jobs" name="GraphQL Outbound Jobs" parent="process_menu" action="action_graphql_outbound_jobs" sequence="80"/>
+<menuitem id="menu_graphql_inbound_job" name="Inbound Jobs" parent="process_menu" action="action_graphql_inbound_job" sequence="90"/>
+<menuitem id="menu_graphql_refund" name="Refunds" parent="process_menu" action="action_graphql_refund" sequence="90"/>
+<menuitem id="menu_graphql_return" name="Returns" parent="process_menu" action="action_graphql_return" sequence="90"/>
+<menuitem id="menu_graphql_inventory_adjustment" name="Inventory Adjustments" parent="process_menu" action="action_graphql_inventory_adjustment" sequence="90"/>
+<menuitem id="menu_shopify_failure_alert" name="Failure Alerts" parent="log_menu" action="action_shopify_failure_alert" sequence="2"/>
+<menuitem id="menu_shopify_retry_record" name="Business Retries" parent="log_menu" action="action_shopify_retry_record" sequence="3"/><menuitem id="menu_shopify_settlement" name="Settlements" parent="shopify_instance_integration" sequence="4" groups="account.group_account_user"/>
+<menuitem id="menu_shopify_payouts" name="Payouts" parent="menu_shopify_settlement" action="action_shopify_payout"/>
+<menuitem id="menu_shopify_transactions" name="Settlement Transactions" parent="menu_shopify_settlement" action="action_shopify_settlement_transaction"/>
+<menuitem id="menu_shopify_disputes" name="Disputes" parent="menu_shopify_settlement" action="action_shopify_payment_dispute"/>
+<menuitem id="menu_shopify_bundle" name="Bundle Definitions" parent="product_listing_menu" action="action_shopify_bundle"/>
+<menuitem id="menu_shopify_settlement_job" name="Settlement and Bundle Jobs" parent="process_menu" action="action_shopify_settlement_job" groups="account.group_account_user,stock.group_stock_manager"/>
+</odoo>

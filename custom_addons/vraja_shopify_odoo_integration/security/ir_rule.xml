@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="graphql_company_rule_shopify_instance_integration" model="ir.rule">
+        <field name="name">Shopify company access: shopify_instance_integration</field>
+        <field name="model_id" ref="model_shopify_instance_integration"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_customer_mapping" model="ir.rule">
+        <field name="name">Shopify company access: shopify_customer_mapping</field>
+        <field name="model_id" ref="model_shopify_customer_mapping"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_product_listing" model="ir.rule">
+        <field name="name">Shopify company access: shopify_product_listing</field>
+        <field name="model_id" ref="model_shopify_product_listing"/>
+        <field name="domain_force">['|', ('shopify_instance_id.company_id', '=', False), ('shopify_instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_product_listing_item" model="ir.rule">
+        <field name="name">Shopify company access: shopify_product_listing_item</field>
+        <field name="model_id" ref="model_shopify_product_listing_item"/>
+        <field name="domain_force">['|', ('shopify_instance_id.company_id', '=', False), ('shopify_instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_product_image" model="ir.rule">
+        <field name="name">Shopify company access: shopify_product_image</field>
+        <field name="model_id" ref="model_shopify_product_image"/>
+        <field name="domain_force">['|', ('shopify_instance_id.company_id', '=', False), ('shopify_instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_product_data_queue" model="ir.rule">
+        <field name="name">Shopify company access: product_data_queue</field>
+        <field name="model_id" ref="model_product_data_queue"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_product_data_queue_line" model="ir.rule">
+        <field name="name">Shopify company access: product_data_queue_line</field>
+        <field name="model_id" ref="model_product_data_queue_line"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_customer_data_queue" model="ir.rule">
+        <field name="name">Shopify company access: customer_data_queue</field>
+        <field name="model_id" ref="model_customer_data_queue"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_customer_data_queue_line" model="ir.rule">
+        <field name="name">Shopify company access: customer_data_queue_line</field>
+        <field name="model_id" ref="model_customer_data_queue_line"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_order_data_queue" model="ir.rule">
+        <field name="name">Shopify company access: order_data_queue</field>
+        <field name="model_id" ref="model_order_data_queue"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_order_data_queue_line" model="ir.rule">
+        <field name="name">Shopify company access: order_data_queue_line</field>
+        <field name="model_id" ref="model_order_data_queue_line"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_log" model="ir.rule">
+        <field name="name">Shopify company access: shopify_log</field>
+        <field name="model_id" ref="model_shopify_log"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_log_line" model="ir.rule">
+        <field name="name">Shopify company access: shopify_log_line</field>
+        <field name="model_id" ref="model_shopify_log_line"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_graphql_outbound_job" model="ir.rule">
+        <field name="name">Shopify company access: shopify_graphql_outbound_job</field>
+        <field name="model_id" ref="model_shopify_graphql_outbound_job"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_location" model="ir.rule">
+        <field name="name">Shopify company access: shopify_location</field>
+        <field name="model_id" ref="model_shopify_location"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_inventory_data_queue" model="ir.rule">
+        <field name="name">Shopify company access: inventory_data_queue</field>
+        <field name="model_id" ref="model_inventory_data_queue"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_inventory_data_queue_line" model="ir.rule">
+        <field name="name">Shopify company access: inventory_data_queue_line</field>
+        <field name="model_id" ref="model_inventory_data_queue_line"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_payment_gateway" model="ir.rule">
+        <field name="name">Shopify company access: shopify_payment_gateway</field>
+        <field name="model_id" ref="model_shopify_payment_gateway"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="graphql_company_rule_shopify_financial_status_configuration" model="ir.rule">
+        <field name="name">Shopify company access: shopify_financial_status_configuration</field>
+        <field name="model_id" ref="model_shopify_financial_status_configuration"/>
+        <field name="domain_force">['|', ('instance_id.company_id', '=', False), ('instance_id.company_id', 'in', company_ids)]</field>
+    </record>
+<record id="phase3_company_shopify_graphql_inbound_job" model="ir.rule">
+    <field name="name">Shopify Phase 3 company: shopify_graphql_inbound_job</field>
+    <field name="model_id" ref="model_shopify_graphql_inbound_job"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+<record id="phase3_company_shopify_graphql_sync_checkpoint" model="ir.rule">
+    <field name="name">Shopify Phase 3 company: shopify_graphql_sync_checkpoint</field>
+    <field name="model_id" ref="model_shopify_graphql_sync_checkpoint"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+<record id="phase3_company_shopify_graphql_refund" model="ir.rule">
+    <field name="name">Shopify Phase 3 company: shopify_graphql_refund</field>
+    <field name="model_id" ref="model_shopify_graphql_refund"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+<record id="phase3_company_shopify_graphql_return" model="ir.rule">
+    <field name="name">Shopify Phase 3 company: shopify_graphql_return</field>
+    <field name="model_id" ref="model_shopify_graphql_return"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+<record id="phase3_company_shopify_graphql_inventory_adjustment" model="ir.rule">
+    <field name="name">Shopify Phase 3 company: shopify_graphql_inventory_adjustment</field>
+    <field name="model_id" ref="model_shopify_graphql_inventory_adjustment"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+<record id="phase3_company_webhook_event" model="ir.rule"><field name="name">Shopify webhook company access</field><field name="model_id" ref="model_shopify_graphql_webhook_event"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="phase3_company_payment_transactions" model="ir.rule">
+    <field name="name">Shopify payment transactions company access</field>
+    <field name="model_id" ref="model_shopify_order_payment_transactions"/>
+    <field name="domain_force">[('sale_order_id.company_id','in',company_ids)]</field>
+  </record>
+<record id="phase3_company_risk" model="ir.rule">
+    <field name="name">Shopify risk company access</field>
+    <field name="model_id" ref="model_shopify_risk_order"/>
+    <field name="domain_force">[('odoo_order_id.company_id','in',company_ids)]</field>
+  </record>
+<record id="rule_shopify_failure_alert_company" model="ir.rule">
+<field name="name">Shopify alerts by company</field><field name="model_id" ref="model_shopify_failure_alert"/><field name="domain_force">[('company_id','in',company_ids)]</field>
+</record><record id="rule_shopify_retry_record_company" model="ir.rule"><field name="name">Shopify retries by company</field><field name="model_id" ref="model_shopify_retry_record"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_retry_attempt_company" model="ir.rule"><field name="name">Shopify retry attempts by company</field><field name="model_id" ref="model_shopify_retry_attempt"/><field name="domain_force">[('company_id','in',company_ids)]</field></record><record id="rule_shopify_payout_company" model="ir.rule"><field name="name">shopify_payout company isolation</field><field name="model_id" ref="model_shopify_payout"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_settlement_transaction_company" model="ir.rule"><field name="name">shopify_settlement_transaction company isolation</field><field name="model_id" ref="model_shopify_settlement_transaction"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_payment_dispute_company" model="ir.rule"><field name="name">shopify_payment_dispute company isolation</field><field name="model_id" ref="model_shopify_payment_dispute"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_bundle_company" model="ir.rule"><field name="name">shopify_bundle company isolation</field><field name="model_id" ref="model_shopify_bundle"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_bundle_component_company" model="ir.rule"><field name="name">shopify_bundle_component company isolation</field><field name="model_id" ref="model_shopify_bundle_component"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_settlement_job_company" model="ir.rule"><field name="name">shopify_settlement_job company isolation</field><field name="model_id" ref="model_shopify_settlement_job"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="rule_shopify_settlement_job_finance" model="ir.rule"><field name="name">Settlement jobs finance</field><field name="model_id" ref="model_shopify_settlement_job"/><field name="groups" eval="[(4, ref('account.group_account_user'))]"/><field name="domain_force">[('operation','!=','bundle_import')]</field></record>
+<record id="rule_shopify_settlement_job_stock" model="ir.rule"><field name="name">Bundle jobs inventory</field><field name="model_id" ref="model_shopify_settlement_job"/><field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/><field name="domain_force">[('operation','=','bundle_import')]</field></record></odoo>

@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="shopify_sale_order_form_view" model="ir.ui.view">
+            <field name="name">shopify.sale.order.form.view</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Shopify Order Detail">
+                        <group>
+                            <group>
+                                <field name="instance_id" readonly="1"/>
+                                <field name="shopify_order_reference_id" readonly="1"/>
+                                <field name="sale_auto_workflow_id" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="shopify_order_number" readonly="1"/>
+                                <field name="financial_status" readonly="1"/>
+                                <field name="fulfillment_status" readonly="1"/>
+                                <field name="is_order_risky"/>
+                                <field name="is_shopify_multi_payment" invisible="1"/>
+                            </group>
+                        </group>
+                        <div string="Risk Order">
+                            <field name="risk_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="cause_cancel"/>
+                                    <field name="display"/>
+                                    <field name="recommendation"/>
+                                    <field name="score"/>
+                                    <field name="source"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="order_risk_id"/>
+                                            <field name="recommendation"/>
+                                        </group>
+                                        <group>
+                                            <field name="cause_cancel"/>
+                                            <field name="display"/>
+                                            <field name="score"/>
+                                        </group>
+                                    </group>
+                                    <group string="Message">
+                                        <field name="message" nolabel="1"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </div>
+                        <div string="Multi Payments" name="multi_payments" invisible="is_shopify_multi_payment == False">
+                            <field name="shopify_payment_transactions_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="payment_gateway_id"/>
+                                    <field name="auto_workflow_id"/>
+                                    <field name="amount"/>
+                                    <field name="payment_transaction_id"/>
+                                    <field name="graphql_transaction_kind"/>
+                                    <field name="graphql_remote_status"/>
+                                    <field name="graphql_currency_id"/>
+                                    <field name="graphql_payment_id"/>
+                                    <field name="graphql_accounting_message"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="payment_gateway_id"/>
+                                            <field name="auto_workflow_id"/>
+                                            <field name="amount"/>
+                                    <field name="payment_transaction_id"/>
+                                    <field name="graphql_transaction_kind"/>
+                                    <field name="graphql_remote_status"/>
+                                    <field name="graphql_currency_id"/>
+                                    <field name="graphql_payment_id"/>
+                                    <field name="graphql_accounting_message"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                        </div>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+<record id="shopify_sale_order_action" model="ir.actions.act_window">
+            <field name="name">Shopify Sale Order</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">sale.order</field>
+            <field name="domain">[('instance_id', '!=', False)]</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    Shopify Sale Order will display here.
+                </p>
+            </field>
+        </record>
+<record id="action_shopify_order_id" model="ir.actions.act_window">
+            <field name="name">Shopify Order</field>
+            <field name="res_model">sale.order</field>
+            <field name="view_id" ref="sale.view_quotation_tree_with_onboarding"/>
+            <field name="domain">[('instance_id', '=', active_id)]</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Shopify Order will display here
+                </p>
+            </field>
+        </record>
+<record id="shopify_graphql_order_details" model="ir.ui.view">
+        <field name="name">shopify.sale.order.graphql.details</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="shopify_sale_order_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='shopify_order_reference_id']" position="after">
+                <field name="graphql_shipped_origin" readonly="1"/>
+                <field name="graphql_shopify_total" readonly="1"/>
+                <field name="graphql_review_required" readonly="1"/>
+                <field name="graphql_workflow_complete" readonly="1"/>
+                <button name="action_queue_shopify_workflow_retry" type="object" string="Resume Shopify Workflow" invisible="not instance_id"/>
+            </xpath>
+        </field>
+    </record>
+<record id="shopify_graphql_phase3_order" model="ir.ui.view">
+    <field name="name">shopify_graphql_phase3_order</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="shopify_graphql_order_details"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='graphql_review_required']" position="after">
+        <field name="graphql_cancel_state" readonly="1"/>
+        <field name="graphql_cancelled_at" readonly="1"/>
+        <field name="graphql_cancel_reason" readonly="1"/>
+        <field name="graphql_risk_state" readonly="1"/>
+        <field name="graphql_risk_level" readonly="1"/>
+        <field name="graphql_risk_recommendation" readonly="1"/>
+        <field name="graphql_risk_reviewed_by" readonly="1"/>
+        <field name="graphql_risk_reviewed_at" readonly="1"/>
+        <button name="action_graphql_approve_risk" type="object" string="Approve Risk" groups="sales_team.group_sale_manager" invisible="not instance_id or graphql_risk_state not in ['review','unknown','approved','rejected']"/>
+        <button name="action_graphql_reject_risk" type="object" string="Reject Risk" groups="sales_team.group_sale_manager" invisible="not instance_id or graphql_risk_state not in ['review','unknown','approved','rejected']"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

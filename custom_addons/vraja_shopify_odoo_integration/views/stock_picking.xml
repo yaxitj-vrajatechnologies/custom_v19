@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="action_shopify_shipment_id" model="ir.actions.act_window">
+            <field name="name">Shopify Shipment</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_id" ref="stock.stock_picking_action_picking_type"/>
+            <!--            <field name="domain">[('instance_id', '=', active_id)]</field>-->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Shopify Shipment will display here
+                </p>
+            </field>
+        </record>
+<record id="stock_picking_shopify_form_view" model="ir.ui.view">
+        <field name="name">stock.picking.shopify.form.view</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button string="Manually Update Shipment" class="oe_highlight" type="object" name="manually_update_shipment" invisible="updated_status_in_shopify == True or state != 'done'"/>
+            </xpath>
+            <xpath expr="//notebook/page[@name='extra']" position="after">
+                <page string="Shopify" name="shopify_info">
+                    <group>
+                        <group>
+                            <field name="instance_id" readonly="1"/>
+                            <field name="updated_status_in_shopify" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="shopify_fulfillment_id" readonly="1"/>
+                            <field name="is_order_cancelled_in_shopify" readonly="1"/>
+                            <field name="is_shopify_error" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

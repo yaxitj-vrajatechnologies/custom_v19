@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="dhl_parcel_shipping_sale_order_view" model="ir.ui.view">
+        <field name="name">Sales Order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="DHL Pickup Locations" name="dhl_parcel_pickup_locations"
+                      invisible="not dhl_parcel_carrier_use_locations">
+                    <group>
+                        <field name="dhl_parcel_carrier_use_locations" invisible="1"/>
+                        <field name="carrier_id"/>
+                    </group>
+                    <field name="dhl_parcel_pickup_point_ids" readonly="1">
+                        <list nolabel="1" readonly="1">
+                            <field name="name"/>
+                            <field name="point_identifier"/>
+                            <field name="street"/>
+                            <field name="zip"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                            <button type="object" class="fa fa-arrow-right oe_link" name="set_location"
+                                    string="Set Location"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="dhl_parcel_set_pickup_point_id" readonly="1"/>
+                        <button type="object" class="fa fa-arrow-right oe_link" name="get_dhl_parcel_locations"
+                                string="Get Locations"/>
+                    </group>
+                    <div class="text-muted">
+                        Needs a DHL Parcel shipping method with Use Pickup Point locations enabled. Get Locations
+                        lists the DHL ParcelShops of the delivery address; Set Location selects one. The delivery
+                        order then sends the selected ParcelShop to DHL (Shipment Option PS / HANDTPS).
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

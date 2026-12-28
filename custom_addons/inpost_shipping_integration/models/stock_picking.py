@@ -1,113 +1,85 @@
-from collections import defaultdict
-
-from odoo import _, api, fields, models, Command
-from odoo.exceptions import UserError
+from odoo import _, api, fields, models
 
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
-    inpost_use_locations = fields.Boolean(related='carrier_id.inpost_use_locations',
-                                          help="Set when the InPost service of the carrier delivers to a parcel "
-                                               "locker.")
-    inpost_point_ids = fields.One2many('inpost.point.vts', 'picking_id', string="InPost Points", copy=False,
-                                       help="InPost parcel lockers found near the delivery address.")
-    inpost_point_id = fields.Many2one('inpost.point.vts', string="Selected InPost Point", copy=False,
-                                      domain="[('picking_id', '=', id)]",
-                                      help="Parcel locker selected on the delivery order. It is used instead of "
-                                           "the locker chosen by the customer on the website.")
-    inpost_target_point = fields.Char(string="InPost Target Point", compute='_compute_inpost_target_point',
-                                      help="Code of the parcel locker the shipment is sent to: the point selected "
-                                           "on the delivery order, else the point chosen on the sales order "
-                                           "(website checkout).")
-    inpost_shipment_ref = fields.Char(string="InPost Shipment Number", copy=False, readonly=True,
-                                      help="InPost shipment number(s), comma separated. Used to update the "
-                                           "status, download the label, cancel and create the dispatch order.")
     inpost_shipment_status = fields.Text(string="InPost Shipment Status", copy=False, readonly=True,
-                                         help="Last status of each InPost shipment, as returned by InPost.")
-    inpost_dispatch_order_ref = fields.Char(string="InPost Dispatch Order", copy=False, readonly=True,
-                                            help="Number of the InPost dispatch order (courier pickup) that "
-                                                 "includes the shipments of this delivery order.")
+                                         help="Last status received with the button Update InPost Status.")
+    inpost_attempt = fields.Integer(copy=False, readonly=True)
+    inpost_currency_id = fields.Many2one('res.currency', string="InPost Currency", compute='_compute_inpost_route',
+                                         help="Currency of cash on delivery and insurance: PLN inside Poland, EUR "
+                                              "for all other shipments.")
+    inpost_customs_currency_id = fields.Many2one('res.currency', string="InPost Customs Currency",
+                                                 compute='_compute_inpost_route',
+                                                 help="Currency of the declared value: PLN, GBP or EUR, according "
+                                                      "to the country of the warehouse.")
+    inpost_customs_type = fields.Selection([
+        ('1', 'Northern Ireland'),
+        ('2', 'Channel Islands'),
+        ('3', 'Full Customs Declaration'),
+    ], string="InPost Customs Rule", compute='_compute_inpost_route',
+        help="Customs rule of InPost for this route. Channel Islands: every product needs an Origin of Goods. Full "
+             "Customs Declaration: also an HS Code on every product and the EORI Number on the company.")
+    inpost_cod_amount = fields.Monetary(
+        string="InPost Cash on Delivery", currency_field='inpost_currency_id', copy=False,
+        help="Amount InPost collects for THIS delivery order, taxes included, at most 5000. Leave 0: it is filled "
+             "when the shipment is sent, from the shipped quantities. Delivery costs and other charges of the sales "
+             "order are added to the first delivery only. An amount entered manually is kept.")
+    inpost_insurance_amount = fields.Monetary(
+        string="InPost Insurance", currency_field='inpost_currency_id', copy=False,
+        help="Insured value of THIS delivery order, at most 5000 per shipment. Leave 0: it is filled when the "
+             "shipment is sent, from the shipped quantities, taxes included. An amount entered manually is kept.")
+    inpost_declared_value = fields.Monetary(
+        string="InPost Declared Value", currency_field='inpost_customs_currency_id', copy=False,
+        help="Customs value of the goods of THIS delivery order, without taxes. Leave 0: it is filled when the "
+             "shipment is sent, from the shipped quantities. A value entered manually is kept and spread over the "
+             "products.")
+    inpost_invoice_number = fields.Char(
+        string="InPost Invoice Number", size=255, copy=False,
+        help="Commercial invoice number for the customs. Leave empty to use the last posted customer invoice of the "
+             "sales order, or the number of the delivery order if there is none.")
+    inpost_invoice_date = fields.Date(
+        string="InPost Invoice Date", copy=False,
+        help="Date of the commercial invoice. Leave empty to use the date of the last posted customer invoice, or "
+             "today if there is none.")
 
-    @api.depends('inpost_point_id', 'sale_id.pickup_location_data', 'sale_id.carrier_id')
-    def _compute_inpost_target_point(self):
+    @api.depends('carrier_id', 'partner_id', 'picking_type_id', 'sale_id.pickup_location_data')
+    def _compute_inpost_route(self):
+        """ Currencies and customs rule, from the countries of the warehouse and of the destination """
         for picking in self:
-            location = picking.sale_id.pickup_location_data if picking.sale_id.carrier_id.delivery_type == 'inpost' \
-                else False
-            website_point = location.get('id') if isinstance(location, dict) else False
-            picking.inpost_target_point = picking.inpost_point_id.name or website_point or False
-
-    def _inpost_get_shipment_ids(self):
-        self.ensure_one()
-        return [shipment_id.strip() for shipment_id in (self.inpost_shipment_ref or '').split(',')
-                if shipment_id.strip()]
+            carrier = picking.carrier_id
+            if carrier.delivery_type != 'inpost':
+                picking.inpost_currency_id = picking.inpost_customs_currency_id = False
+                picking.inpost_customs_type = False
+                continue
+            route = carrier._inpost_get_route(picking)
+            picking.inpost_currency_id = self.env.ref('base.%s' % route['currency'])
+            picking.inpost_customs_currency_id = self.env.ref('base.%s' % route['customs_currency'])
+            picking.inpost_customs_type = route['customs_type']
 
     def _inpost_get_tracking_numbers(self):
         self.ensure_one()
         return [number.strip() for number in (self.carrier_tracking_ref or '').split(',') if number.strip()]
 
-    def _inpost_check_carrier(self):
-        self.ensure_one()
-        if self.carrier_id.delivery_type != 'inpost':
-            raise UserError(_("Please set an InPost carrier on the delivery order %s.", self.name))
-        return self.carrier_id
-
-    def action_inpost_search_points(self):
-        """ Search the parcel lockers near the delivery address """
-        self.ensure_one()
-        carrier = self._inpost_check_carrier()
-        company = carrier._inpost_get_company(self.company_id)
-        points = carrier._inpost_search_points(self.partner_id, company)
-        if not points:
-            raise UserError(_("No InPost parcel locker was found near the delivery address."))
-        self.inpost_point_id = False
-        self.inpost_point_ids.unlink()
-        self.inpost_point_ids = [Command.create(carrier._inpost_prepare_point_values(point)) for point in points
-                                 if point.get('name')]
-        return True
-
     def action_inpost_update_status(self):
-        """ Read the status of the InPost shipments; add tracking number and label once a shipment is confirmed """
         for picking in self:
-            carrier = picking._inpost_check_carrier()
-            if not picking.inpost_shipment_ref:
-                raise UserError(_("The delivery order %s has no InPost shipment.", picking.name))
-            new_tracking = carrier._inpost_update_picking(picking)[0]
-            if new_tracking:
-                picking.carrier_tracking_ref = ",".join(picking._inpost_get_tracking_numbers() + new_tracking)
-                picking.message_post(body=_("InPost tracking number(s): %s", ", ".join(new_tracking)))
+            numbers = picking._inpost_get_tracking_numbers()
+            statuses = []
+            for start in range(0, len(numbers), 10):  # the Tracking API takes 10 numbers at most
+                result = picking.carrier_id._inpost_send_request(
+                    'GET', '/tracking/v1/parcels', picking.company_id,
+                    params={'trackingNumbers': numbers[start:start + 10]})
+                for block in filter(lambda item: isinstance(item, dict), result.get('items') or [result]):
+                    for parcel in block.get('parcels') or []:
+                        events = sorted(parcel.get('events') or [], key=lambda e: e.get('eventTimestamp') or '')
+                        status = parcel.get('status') or (events and events[-1].get('eventCode')) or _("no events yet")
+                        statuses.append("%s: %s" % (parcel.get('trackingNumber'), status))
+            picking.inpost_shipment_status = "\n".join(statuses) or _("No tracking information yet.")
         return True
 
     def action_inpost_get_label(self):
-        """ Download the labels of all confirmed InPost shipments again """
         for picking in self:
-            carrier = picking._inpost_check_carrier()
-            if not picking.inpost_shipment_ref:
-                raise UserError(_("The delivery order %s has no InPost shipment.", picking.name))
-            new_tracking = carrier._inpost_update_picking(picking, all_labels=True)[0]
-            if new_tracking:
-                picking.carrier_tracking_ref = ",".join(picking._inpost_get_tracking_numbers() + new_tracking)
-        return True
-
-    def action_inpost_cancel_shipment(self):
-        """ Cancel InPost shipments that are not bought yet (no tracking number) """
-        for picking in self:
-            picking._inpost_check_carrier().inpost_cancel_shipment(picking)
-        return True
-
-    def action_inpost_create_dispatch_order(self):
-        """ Order an InPost courier pickup for the confirmed shipments; one dispatch order per warehouse """
-        pickings = self.filtered(lambda p: p.delivery_type == 'inpost' and p.inpost_shipment_ref
-                                 and p.carrier_tracking_ref)
-        if not pickings:
-            raise UserError(_("Select delivery orders with a confirmed InPost shipment (with a tracking number)."))
-        already_dispatched = pickings.filtered('inpost_dispatch_order_ref')
-        if already_dispatched:
-            raise UserError(_("These delivery orders are already in an InPost dispatch order: %s",
-                              ", ".join(already_dispatched.mapped('name'))))
-        groups = defaultdict(lambda: self.env['stock.picking'])
-        for picking in pickings:
-            groups[(picking.carrier_id, picking.company_id, picking.picking_type_id.warehouse_id)] |= picking
-        for (carrier, company, warehouse), group in groups.items():
-            carrier.inpost_create_dispatch_order(group)
+            picking.carrier_id._inpost_attach_labels(picking, picking._inpost_get_tracking_numbers(),
+                                                     picking.company_id.sudo())
         return True

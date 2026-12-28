@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inpost" model="ir.ui.view">
+        <field name="name">InPost Sales Order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="InPost Points" name="inpost_points" invisible="not inpost_use_locations">
+                    <field name="inpost_use_locations" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="carrier_id" readonly="1"/>
+                            <field name="inpost_selected_point"/>
+                        </group>
+                    </group>
+                    <field name="inpost_point_ids" readonly="1" invisible="not inpost_point_ids">
+                        <list decoration-success="is_selected">
+                            <field name="is_selected" column_invisible="1"/>
+                            <field name="name"/>
+                            <field name="location_description"/>
+                            <field name="street"/>
+                            <field name="zip"/>
+                            <field name="city"/>
+                            <field name="distance"/>
+                            <field name="opening_hours" optional="hide"/>
+                            <button name="action_inpost_select_point" type="object" string="Select"
+                                    icon="fa-check" invisible="is_selected or parent.state == 'cancel'"/>
+                        </list>
+                    </field>
+                    <button name="action_inpost_search_points" type="object" string="Search InPost Points"
+                            class="btn-primary" colspan="2" invisible="state == 'cancel'"/>
+                    <div class="text-muted">
+                        Search InPost Points lists the points closest to the post code of the delivery address, then
+                        Select sets one. A point chosen by the customer at the website checkout is shown here too.
+                        Delivery orders that are not sent yet use the selected point.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

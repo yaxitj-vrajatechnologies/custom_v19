@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dhl_parcel_product_key,dhl_parcel_product_key,model_dhl_parcel_product_key,sales_team.group_sale_manager,1,1,1,1
+access_dhl_parcel_product_key_user,dhl_parcel_product_key_user,model_dhl_parcel_product_key,base.group_user,1,0,0,0
+access_dhl_parcel_pickup_point,dhl_parcel_pickup_point,model_dhl_parcel_pickup_point,sales_team.group_sale_salesman,1,1,1,1
+access_dhl_parcel_pickup_point_user,dhl_parcel_pickup_point_user,model_dhl_parcel_pickup_point,base.group_user,1,0,0,0

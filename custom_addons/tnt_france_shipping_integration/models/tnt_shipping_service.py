@@ -3,6 +3,7 @@ from odoo import models, fields
 
 class tntShippingService(models.Model):
     _name = "tnt.shipping.service"
+    _description = "TNT Shipping Service"
     _rec_name = "service_label"
 
     service_code = fields.Char(string="Service Code")

@@ -1,0 +1,492 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="shopify_instance_integration_form" model="ir.ui.view">
+            <field name="name">shopify instance integration form</field>
+            <field name="model">shopify.instance.integration</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_test_connection" string="Test Connection" class="oe_highlight" type="object"/>
+                    </header>
+                    <sheet>
+                        <field name="active" invisible="1"/>
+                        <widget name="web_ribbon" text="Archived" bg_color="bg-danger" invisible="active == True"/>
+                        <div name="button_box" position="inside">
+                            <button class="oe_stat_button" type="action" name="%(vraja_shopify_odoo_integration.action_shopify_cron_id)d" string="Cron" icon="fa-clock-o"/>
+                            <button class="oe_stat_button" type="action" name="%(vraja_shopify_odoo_integration.action_shopify_log_instance_id)d" string="Logs" icon="fa-bitbucket-square"/>
+                            <button class="oe_stat_button" type="action" name="%(vraja_shopify_odoo_integration.action_instance_shopify_product_listing)d" string="Products" icon="fa-shopping-bag"/>
+                            <button class="oe_stat_button" type="action" name="%(vraja_shopify_odoo_integration.action_shopify_customer_id)d" string="Customers" icon="fa-users"/>
+                            <button class="oe_stat_button" type="action" name="%(vraja_shopify_odoo_integration.action_shopify_order_id)d" string="Orders" icon="fa-list-ul"/>
+                            <button class="oe_stat_button" type="action" name="%(vraja_shopify_odoo_integration.action_shopify_location_from_instance)d" string="Locations" icon="fa-map-marker"/>
+                        </div>
+                        <field name="image" widget="image" class="oe_avatar"/>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="e.g. Shopify Instance name..." required="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="company_id" required="1"/>
+                                <field name="warehouse_id" required="1"/>
+                                <field name="shopify_store_time_zone" readonly="1"/>
+                            </group>
+                        </group>
+                        <notebook name="Notebook">
+                            <page name="credential" string="Credential">
+                                <group>
+                                    <field name="shopify_url" string="Shopify URL/Host" required="1"/>
+                                    <field name="shopify_api_key" required="1"/>
+                                    <field name="shopify_secret_key" required="1"/>
+                                    <button name="fetch_shopify_access_token" type="object" string="Generate Authentication Token" class="fa fa-arrow-right oe_link"/>
+                                </group>
+                                <group>
+                                    <field name="shopify_pwd" readonly="1"/>
+                                </group>
+                            </page>
+                            <!-- Default Products configuration -->
+                            <page name="default_shopify_product" string="Default Shopify Product Detail">
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_discount_product_id"/>
+                                    <div class="text-muted">
+                                        This is used for set discount product in a sale order lines.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="shopify_discount_product_id" string="Discount Product" domain="[('type', '=', 'service')]"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_gift_product_id"/>
+                                    <div class="text-muted">
+                                        This is utilized for the administration of gift cards within sales
+                                        orders.
+                                    </div>
+                                    <div class="content-group oe_inline">
+                                        <div>
+                                            <field name="shopify_gift_product_id" string="Gift Product" domain="[('type', '=', 'service')]"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_shipping_product_id"/>
+                                    <div class="text-muted">
+                                        This product will be recognized as a shipping item when adding a line to the
+                                        sales order.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="shopify_shipping_product_id" string="Shipping Product" domain="[('type', '=', 'service')]"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_custom_product_id"/>
+                                    <div class="text-muted">
+                                        This product will be included in Shopify orders that contain custom items during
+                                        the import process.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="shopify_custom_product_id" string="Custom Product" domain="[('type', '=', 'service')]"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_custom_storable_product_id"/>
+                                    <div class="text-muted">
+                                        This product will be included in Shopify orders containing custom fulfillable
+                                        items during the import process.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="shopify_custom_storable_product_id" string="Custom Storable Product" domain="[('type', '=', 'consu')]"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_duties_product_id"/>
+                                    <div class="text-muted">
+                                        This product will be imported along with Shopify Duties order lines, restricted
+                                        to Service type products.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="shopify_duties_product_id" string="Duties Product" domain="[('type', '=', 'service')]"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </page>
+
+                            <!--<Order Level Configuration>-->
+                            <page name="apply_tax_in_sale_order" string="Order">
+                                <div class="o_setting_right_pane">
+                                    <label for="apply_tax_in_order"/>
+                                    <div class="text-muted">
+                                        Default Tax Handling in Odoo - Taxes will be configured according to Odoo's
+                                        standard functional behavior, utilizing the default settings for Tax and Fiscal
+                                        Position as per Odoo configurations.
+
+                                        Generate a New Tax in Case of Absence - In the event that the tax information
+                                        from Shopify is not identified in Odoo, the system will initiate the creation of
+                                        a new tax entry to accommodate the missing data.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="apply_tax_in_order" string="Apply Tax In Order" required="0"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="price_list_id"/>
+                                    <div class="text-muted">
+                                        1.During product sync operation, prices will be Imported/Exported using this
+                                        Pricelist.
+                                        2.During order sync operation, this pricelist will be set in the order if the
+                                        order currency from store and the currency from the pricelist set here, matches.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="price_list_id" required="1"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <div class="o_setting_right_pane">
+                                    <label for="shopify_default_pos_customer_id"/>
+                                    <div class="text-muted">
+                                        This customer is set in the Shopify POS Order if not found.
+                                    </div>
+                                    <div class="content-group">
+                                        <div class="oe_inline">
+                                            <field name="shopify_default_pos_customer_id"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <h3>Update Order Status</h3>
+                                <br/>
+                                <div class="col-12 col-lg-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="auto_fulfilled_gif_card_order"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label string="Auto Fulfilled Gift Card Order" for="auto_fulfilled_gif_card_order"/>
+                                        <div class="text-muted">
+                                            Automatically fulfill only the gift cards of the order.
+                                            Shopify -&gt; Settings -&gt; Checkout -&gt; Order processing
+                                            If you have Checked Automatically fulfill only the gift cards of the order
+                                            then Only Checked here.
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+
+                                <div class="col-12 col-lg-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="notify_customer"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label string="Notify TO Customer" for="notify_customer"/>
+                                        <div class="text-muted">
+                                            Notify Customer Once Update Order Status.
+                                        </div>
+                                    </div>
+                                </div>
+                            </page>
+
+                            <page name="product_information" string="Product">
+                                <div class="col-12 col-lg-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="create_product_if_not_found"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label string="Create Product in Odoo if not matched." for="create_product_if_not_found"/>
+                                        <div class="text-muted">
+                                            This setting triggers the creation of a new product in your catalog when the
+                                            system cannot locate the item based on its SKU.
+
+                                            However, caution is advised if you operate across multiple sales channels
+                                            with
+                                            distinct SKU on each channel.
+                                            Enabling this option under such circumstances may result in the
+                                            unintentional
+                                            generation of duplicate products within your database.
+
+                                            Therefore, we recommend selectively enabling this option based on your
+                                            specific
+                                            product catalog configuration to avoid potential issues with duplicate
+                                            entries.
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-12 col-lg-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="is_sync_images"/>
+                                        <field name="graphql_import_stock_with_products"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label string="Sync Image" for="is_sync_images"/>
+                                        <div class="text-muted">
+                                            When selected, this option automates the assignment of a product image
+                                            during the product import process.
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </page>
+                            <page name="synced_information" string="Last Synced Detail">
+                                <group string="Last Synced Detailed">
+                                    <group>
+                                        <field name="last_order_synced_date" readonly="1"/>
+                                        <field name="last_product_synced_date" readonly="1"/>
+                                        <field name="last_synced_customer_date" readonly="1"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page name="webhook" string="Shopify Webhooks">
+                                <div class="alert alert-warning" role="alert">
+                                    <div style="padding:5px;">
+                                        <h5 style="color:#7d5a29;">
+                                            <b>
+                                                <u>Note:</u>
+                                            </b>
+                                        </h5>
+                                        <b>
+                                            <ol>
+                                                <li>
+                                                    Shopify has incorporated a five-second timeout window and a retry
+                                                    mechanism for subscription webhooks. Upon sending a request to a
+                                                    webhook, Shopify allows a five-second timeframe for a response. In
+                                                    cases where no response or an error occurs, Shopify initiates up to
+                                                    19 retries within the next 48 hours. If there are 19 consecutive
+                                                    failures, the webhook subscription is automatically removed. A
+                                                    notification about the impending deletion is sent to the emergency
+                                                    developer email address associated with the app.
+                                                </li>
+                                                <li>
+                                                    If you notice any inconsistencies, kindly utilize the "refresh"
+                                                    button provided below to obtain the most recent status of the
+                                                    webhooks.
+                                                </li>
+                                                <li>
+                                                    In the event of an instance deactivation, the associated webhooks
+                                                    will undergo an automatic status change to 'Inactive.'
+                                                </li>
+                                                <li>
+                                                    Upon reactivating an instance, the corresponding webhooks will not
+                                                    undergo automatic activation; instead, manual activation is required
+                                                    to restore their functionality.
+                                                </li>
+                                                <li>
+                                                    Webhooks generated through the API do not appear in the Shopify
+                                                    admin interface.
+                                                </li>
+                                                <li>
+                                                    Only instances with a secure SSL connection (https://) are allowed.
+                                                </li>
+                                            </ol>
+                                        </b>
+                                    </div>
+                                </div>
+                                <field name="webhook_ids" nolabel="1" mode="list">
+                                    <list editable="bottom" decoration-success="state=='active'">
+                                        <field name="webhook_name" required="1"/>
+                                        <field name="webhook_action" required="1"/>
+                                        <field name="state" required="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                        <page name="shopify_notifications" string="Notifications &amp; Alerts">
+    <group><group><field name="graphql_alert_enabled"/><field name="graphql_alert_email"/><field name="graphql_alert_odoo"/><field name="graphql_alert_activity"/><field name="graphql_alert_recovery"/></group>
+    <group><field name="graphql_alert_user_ids" widget="many2many_tags"/><field name="graphql_alert_recipients"/><field name="graphql_alert_template_id"/><field name="graphql_alert_operation_ids" widget="many2many_tags"/><field name="graphql_alert_attempts"/><field name="graphql_alert_frequency"/></group></group>
+</page>
+<page name="shopify_settlement" string="Shopify Payments &amp; Settlements" groups="account.group_account_manager">
+<group><group string="Import"><field name="settlement_enabled"/><field name="settlement_auto_import"/><field name="settlement_auto_balance"/><field name="settlement_auto_disputes"/><field name="settlement_start"/><field name="settlement_interval_hours"/><field name="settlement_recheck_days" invisible="1"/><field name="settlement_last_queued" readonly="1"/></group><group string="Accounting authorization"><field name="settlement_post"/><field name="settlement_auto_accounting"/><field name="settlement_reconcile"/><field name="settlement_bank_match"/><field name="settlement_bank_days"/><field name="settlement_journal_id" domain="[('company_id','=',company_id),('type','=','general')]"/><field name="settlement_bank_journal_id" domain="[('company_id','=',company_id),('type','=','bank')]"/></group></group>
+<group string="Accounts"><field name="settlement_clearing_id"/><field name="settlement_transit_id"/><field name="settlement_fee_id"/><field name="settlement_dispute_id"/><field name="settlement_dispute_fee_id"/><field name="settlement_reserve_id"/><field name="settlement_adjustment_id"/></group></page>
+<page name="shopify_bundle" string="Bundle &amp; Kit Configuration" groups="stock.group_stock_manager"><group><field name="bundle_enabled"/><field name="bundle_auto_bom"/><field name="bundle_partial"/></group></page>
+<page name="shopify_retry_configuration" string="Automatic Retry">
+<group><group string="Retry policy"><field name="retry_enabled"/><field name="retry_operation_ids" widget="many2many_tags"/><field name="retry_max_attempts"/><field name="retry_strategy"/><field name="retry_initial_minutes"/><field name="retry_max_minutes"/><field name="retry_multiplier" invisible="retry_strategy != 'exponential'"/><field name="retry_jitter"/><field name="retry_batch_size"/><field name="retry_timeout_minutes"/></group>
+<group string="Connectivity &amp; notifications"><field name="retry_auto_recovery"/><field name="retry_health_minutes"/><field name="retry_connection_state" readonly="1"/><field name="retry_health_at"/><field name="retry_alert_exhaustion"/><button name="action_retry_check_connection" type="object" string="Check connection"/></group></group></page>
+<page name="shopify_refund_workflow" string="Refund &amp; Return Workflow">
+    <group><group string="Financial refunds"><field name="graphql_auto_refunds"/><field name="graphql_prepare_credit"/><field name="graphql_post_credit"/><field name="graphql_refund_payment"/><field name="graphql_refund_reconcile"/><field name="graphql_refund_approval"/><field name="graphql_refund_adjustment_product_id"/></group>
+    <group string="Physical returns"><field name="graphql_auto_returns"/><field name="graphql_prepare_returns"/><field name="graphql_validate_returns"/><field name="graphql_restock_returns"/><field name="graphql_return_approval"/><field name="graphql_return_location_id" domain="[('usage','=','internal'),('company_id','=',company_id)]"/><field name="graphql_damaged_location_id" domain="[('usage','=','internal'),('company_id','=',company_id)]"/></group></group>
+</page></notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+<record id="shopify_instance_integration_tree" model="ir.ui.view">
+            <field name="name">shopify instance integration tree</field>
+            <field name="model">shopify.instance.integration</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name" string="Instance Name"/>
+                    <field name="shopify_url" string="Shopify URL/Host"/>
+                    <field name="company_id"/>
+                    <field name="warehouse_id"/>
+                </list>
+            </field>
+        </record>
+<record id="shopify_instance_integration_kanban" model="ir.ui.view">
+            <field name="name">shopify.instance.integration.kanban</field>
+            <field name="model">shopify.instance.integration</field>
+            <field name="arch" type="html">
+                <kanban class="oe_background_grey o_kanban_dashboard o_account_kanban" create="false">
+                    <field name="name"/>
+                    <field name="shopify_url"/>
+                    <field name="shopify_api_key"/>
+                    <field name="shopify_secret_key"/>
+                    <field name="shopify_pwd"/>
+                    <field name="image"/>
+                    <templates>
+                        <t t-name="card">
+                            <div t-attf-class="oe_kanban_global_click" style="border-radius: 10px;">
+                                <div t-attf-class="o_kanban_card_header">
+                                    <div class="o_kanban_card_header_title">
+                                        <div class="o_primary">
+                                            <a type="object" name="action_shopify_open_instance_view_form">
+                                                <field name="name"/>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="container o_kanban_card_content fa-2x">
+                                    <div class="row mt10">
+                                        <div class="col-4 border-right">
+                                            <a name="%(vraja_shopify_odoo_integration.action_shopify_customer_id)d" type="action" class="d-flex flex-column align-items-center">
+                                                <span class="fa-stack fa-lg" title="Customer">
+                                                    <i class="fa fa-square-o fa-stack-2x"/>
+                                                    <i class="fa fa-users fa-stack-1x"/>
+                                                </span>
+                                                <span class="text-muted">Customer</span>
+                                            </a>
+                                        </div>
+                                        <div class="col-4 border-right">
+                                            <a name="%(vraja_shopify_odoo_integration.action_instance_shopify_product_listing)d" type="action" class="d-flex flex-column align-items-center">
+                                                <span class="fa-stack fa-lg" title="Product">
+                                                    <i class="fa fa-square-o fa-stack-2x"/>
+                                                    <i class="fa fa-product-hunt fa-stack-1x"/>
+                                                </span>
+                                                <span class="text-muted">Product</span>
+                                            </a>
+                                        </div>
+                                        <div class="col-4 border-right">
+                                            <a name="%(vraja_shopify_odoo_integration.action_shopify_order_id)d" type="action" class="d-flex flex-column align-items-center">
+                                                <span class="fa-stack fa-lg" title="Orders">
+                                                    <i class="fa fa-square-o fa-stack-2x"/>
+                                                    <i class="fa fa-line-chart fa-stack-1x"/>
+                                                </span>
+                                                <span class="text-muted">Order</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <button name="%(vraja_shopify_odoo_integration.actions_shopify_operations)d" type="action" string="Operations" class="btn-primary" t-attf-style="border-radius: 12px;">
+                                                <span>
+                                                    <i class="fa fa-hand-o-right fa-1x" aria-hidden="true"/>
+                                                    Operations
+                                                </span>
+                                            </button>
+                                        </div>
+
+                                        <div class="col-6" align="right">
+                                            <button name="%(vraja_shopify_odoo_integration.action_shopify_log_instance_id)d" type="action" string="Logs" class="btn-primary" t-attf-style="border-radius: 12px;">
+                                                <span>
+                                                    <i class="fa fa-book fa-1x" aria-hidden="true"/>
+                                                    Logs
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                    <field name="id" invisible="True"/>
+                </kanban>
+            </field>
+        </record>
+<record id="action_shopify_instance_integration" model="ir.actions.act_window">
+            <field name="name">Shopify Instance</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">shopify.instance.integration</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a Shopify Instance
+                </p>
+            </field>
+        </record>
+<record id="action_shopify_instance_integrations" model="ir.actions.act_window">
+            <field name="name">Shopify Instance</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">shopify.instance.integration</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a Shopify Instance
+                </p>
+            </field>
+        </record>
+<record id="shopify_instance_graphql_config" model="ir.ui.view">
+        <field name="name">shopify.instance.graphql.config</field>
+        <field name="model">shopify.instance.integration</field>
+        <field name="inherit_id" ref="shopify_instance_integration_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='shopify_url']" position="after">
+                <field name="graphql_api_version"/>
+                <field name="graphql_page_size"/>
+                <field name="graphql_auto_products"/>
+                <field name="graphql_auto_customers"/>
+                <field name="graphql_partial_orders"/>
+                <field name="graphql_allow_test_orders"/>
+            </xpath>
+        </field>
+    </record>
+<record id="shopify_graphql_phase2_instance" model="ir.ui.view">
+        <field name="name">shopify.instance.phase2</field>
+        <field name="model">shopify.instance.integration</field>
+        <field name="inherit_id" ref="shopify_instance_graphql_config"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='graphql_page_size']" position="after">
+                <field name="graphql_outbound_batch"/>
+                <field name="graphql_share_stock"/>
+                <field name="graphql_auto_inventory"/>
+                <field name="graphql_shipped_mode"/>
+                <field name="graphql_web_publication_ids"/>
+                <field name="graphql_pos_publication_ids"/>
+            </xpath>
+        </field>
+    </record>
+<record id="shopify_graphql_phase3_instance" model="ir.ui.view">
+    <field name="name">shopify_graphql_phase3_instance</field>
+    <field name="model">shopify.instance.integration</field>
+    <field name="inherit_id" ref="shopify_graphql_phase2_instance"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='graphql_auto_inventory']" position="after">
+        <field name="graphql_auto_cancel"/>
+        <field name="graphql_cancel_orders"/>
+        <field name="graphql_cancel_pending_delivery"/>
+        <field name="graphql_cancel_draft_invoice"/>
+        <field name="graphql_historical_cancel"/>
+        <field name="graphql_cancel_refunds"/>
+        <field name="graphql_risk_policy"/>
+        <field name="graphql_auto_risk"/>
+        <field name="graphql_auto_payments"/>
+        <field name="graphql_auto_import_inventory"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

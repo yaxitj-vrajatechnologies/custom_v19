@@ -1,0 +1,30 @@
+<odoo>
+    <record id="view_shopify_failure_alert_list" model="ir.ui.view">
+        <field name="name">shopify.failure.alert.list</field>
+        <field name="model">shopify.failure.alert</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false">
+                <field name="instance_id"/><field name="operation"/><field name="reference"/>
+                <field name="error_category"/><field name="attempts"/><field name="last_failure"/>
+                <field name="resolved"/><field name="delivery_state" widget="badge"/><field name="error"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_shopify_failure_alert_form" model="ir.ui.view">
+        <field name="name">shopify.failure.alert.form</field>
+        <field name="model">shopify.failure.alert</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false" edit="false">
+                <header><button name="action_retry_delivery" type="object" string="Retry Delivery" invisible="delivery_state != 'failed'"/><field name="delivery_state" widget="statusbar"/></header>
+                <sheet>
+                    <group><group><field name="instance_id"/><field name="operation"/><field name="reference"/><field name="log_id"/><field name="resolved"/><field name="error_category"/></group>
+                    <group><field name="first_failure"/><field name="last_failure"/><field name="attempts"/><field name="last_notification"/><field name="delivery_error"/></group></group>
+                    <group><field name="error"/><field name="summary"/></group>
+                </sheet><chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_shopify_failure_alert" model="ir.actions.act_window">
+        <field name="name">Failure Alerts</field><field name="res_model">shopify.failure.alert</field><field name="view_mode">list,form</field>
+    </record>
+</odoo>

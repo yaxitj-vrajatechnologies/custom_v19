@@ -6,34 +6,101 @@
         <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='destination']" position="before">
-                <page string="Configuration" name="inpost_configuration" invisible="delivery_type != 'inpost'">
-                    <group>
-                        <group string="Service">
+                <page string="InPost Configuration" name="inpost_configuration" invisible="delivery_type != 'inpost'">
+
+                    <!-- General settings -->
+                    <group name="inpost_general">
+                        <group string="Account" name="inpost_account">
                             <field name="company_id" required="delivery_type == 'inpost'"/>
-                            <field name="inpost_service_type" required="delivery_type == 'inpost'"/>
-                            <field name="inpost_use_locations" invisible="1"/>
                             <field name="inpost_default_package_type_id"/>
-                            <field name="inpost_locker_template" invisible="not inpost_use_locations"
-                                   required="delivery_type == 'inpost' and inpost_use_locations"/>
-                            <field name="inpost_point_limit" invisible="not inpost_use_locations"/>
-                            <field name="inpost_sending_method"/>
-                            <field name="inpost_dropoff_point"
-                                   invisible="inpost_sending_method not in ('parcel_locker', 'pok', 'courier_pok')"
-                                   required="delivery_type == 'inpost' and inpost_sending_method in ('parcel_locker', 'pok', 'courier_pok')"/>
+                            <field name="inpost_locker_template"
+                                   invisible="not inpost_service or inpost_service == 'door_to_door'"/>
                         </group>
-                        <group string="Label">
+                        <group string="Label" name="inpost_label">
                             <field name="inpost_label_format" required="delivery_type == 'inpost'"/>
-                            <field name="inpost_label_type" required="delivery_type == 'inpost'"/>
                         </group>
-                        <group string="Additional Services">
-                            <field name="inpost_cash_on_delivery"/>
-                            <field name="inpost_insurance"/>
-                            <field name="inpost_sms_notification"/>
-                            <field name="inpost_email_notification"/>
-                            <field name="inpost_saturday_delivery" invisible="inpost_use_locations"/>
-                            <field name="inpost_delivery_time" invisible="inpost_use_locations"/>
+                        <group string="Services" name="inpost_services">
+                            <field name="inpost_service" required="delivery_type == 'inpost'"/>
+                            <field name="inpost_drop_off_method"
+                                   invisible="inpost_service not in ('locker_to_door', 'locker_to_locker')"
+                                   required="delivery_type == 'inpost' and inpost_service in ('locker_to_door', 'locker_to_locker')"/>
+                            <field name="inpost_priority"/>
+                            <field name="inpost_sms_notification"
+                                   invisible="inpost_service != 'door_to_door'"/>
+                            <field name="inpost_email_notification"
+                                   invisible="inpost_service != 'door_to_door'"/>
+                            <field name="inpost_saturday_delivery"
+                                   invisible="inpost_service != 'door_to_door' and (inpost_service != 'locker_to_locker' or inpost_drop_off_method != 'APM')"/>
+                            <field name="inpost_evening_delivery"
+                                   invisible="inpost_service != 'door_to_door'"/>
+                        </group>
+                        <group string="Pickup Points" name="inpost_pickup_points"
+                               invisible="inpost_service not in ('door_to_locker', 'locker_to_locker')">
+                            <field name="inpost_use_locations"/>
+                            <field name="inpost_pickup_type" widget="radio"
+                                   invisible="not inpost_use_locations"
+                                   required="delivery_type == 'inpost' and inpost_use_locations"/>
+                        </group>
+                        <group string="Customs" name="inpost_customs">
+                            <field name="inpost_export_reason" required="delivery_type == 'inpost'"/>
                         </group>
                     </group>
+                    <div class="text-muted small mb-3">
+                        <div invisible="not inpost_use_locations">
+                            <b>Pickup Points:</b> chosen on a map at the website checkout or on the sales order (tab
+                            InPost Points).
+                        </div>
+                        <div class="text-warning" invisible="inpost_service not in ('door_to_locker', 'locker_to_locker') or inpost_use_locations">
+                            <b>Pickup Points:</b> this service delivers to an InPost point. Without 'Use Pickup Point
+                            locations' no point can be chosen and InPost refuses the shipment.
+                        </div>
+                        <div>
+                            <b>Services:</b> SMS, Email, Saturday, Evening, Express and EPL2 labels work only inside
+                            Poland. Use a separate shipping method for international shipments.
+                        </div>
+                        <div>
+                            <b>Customs:</b> customs data is sent automatically when a customs border is crossed. Set
+                            the HS Code, Origin of Goods and Weight on the products, and the EORI Number on the
+                            company.
+                        </div>
+                    </div>
+
+                    <!-- Cash on Delivery and Insurance -->
+                    <separator string="Cash on Delivery and Insurance"/>
+                    <div class="row">
+                        <div class="col-lg-6 mb-3" name="inpost_cod_block">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="inpost_cash_on_delivery" nolabel="1"/>
+                                <label for="inpost_cash_on_delivery" class="fw-bold"/>
+                            </div>
+                            <div class="text-muted small mt-1" invisible="not inpost_cash_on_delivery">
+                                InPost collects the amount from the customer.
+                                <ul class="ps-3 mb-0">
+                                    <li>Amount set per delivery order (InPost tab); left at 0, it is the value of the
+                                        products of that delivery order.</li>
+                                    <li>Maximum 5000, in PLN inside Poland and in EUR for other shipments: activate
+                                        the currency and set its rate.</li>
+                                    <li>Your InPost contract must include it.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 mb-3" name="inpost_insurance_block">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="inpost_insurance" nolabel="1"/>
+                                <label for="inpost_insurance" class="fw-bold"/>
+                            </div>
+                            <div class="text-muted small mt-1" invisible="not inpost_insurance">
+                                InPost insures the goods of the delivery order.
+                                <ul class="ps-3 mb-0">
+                                    <li>Value set per delivery order (InPost tab); left at 0, it is the value of the
+                                        products of that delivery order.</li>
+                                    <li>Maximum 5000 per shipment, in PLN inside Poland and in EUR for other
+                                        shipments: activate the currency and set its rate.</li>
+                                    <li>Your InPost contract must include it.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                 </page>
             </xpath>
         </field>

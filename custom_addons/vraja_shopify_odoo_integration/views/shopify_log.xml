@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="view_shopify_log_tree_view" model="ir.ui.view">
+            <field name="name">shopify log</field>
+            <field name="model">shopify.log</field>
+            <field name="type">list</field>
+            <field name="arch" type="xml">
+                <list string="Process Detail" create="false">
+                    <field name="name"/>
+                    <field name="shopify_operation_type"/>
+                    <field name="shopify_operation_name"/>
+                    <field name="shopify_operation_message"/>
+                    <field name="create_date"/>
+                </list>
+            </field>
+        </record>
+<record id="view_form_shopify_log_form" model="ir.ui.view">
+            <field name="name">shopify log</field>
+            <field name="model">shopify.log</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form string="Process Detail" create="false" edit="false">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="shopify_operation_name"/>
+                                <field name="shopify_operation_type"/>
+                            </group>
+                            <group>
+                                <field name="create_date"/>
+                                <field name="company_id"/>
+                                <field name="instance_id"/>
+                                <field name="shopify_operation_message"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Process Detail Line" name="process_detail_line">
+                                <field name="shopify_operation_line_ids" readonly="1">
+                                    <list decoration-danger="fault_operation==True" decoration-success="fault_operation==False">
+                                        <field name="company_id"/>
+                                        <field name="instance_id"/>
+                                        <field name="fault_operation"/>
+                                        <field name="shopify_operation_message"/>
+                                    <field name="diagnostic_operation" optional="show"/><field name="diagnostic_source_model" optional="hide"/><field name="diagnostic_source_id" optional="hide"/></list>
+                                    <form>
+                                        <sheet>
+                                            <group>
+                                                <group>
+                                                    <field name="shopify_operation_type"/>
+                                                    <field name="shopify_operation_name"/>
+                                                    <field name="company_id"/>
+                                                    <field name="instance_id"/>
+                                                </group>
+                                                <group>
+                                                    <field name="fault_operation"/>
+                                                    <field name="shopify_operation_message"/>
+                                                </group>
+                                            </group>
+                                            <notebook>
+                                                <page name="request" string="Request Data">
+                                                    <field name="process_request_message" groups="base.group_system"/>
+                                                </page>
+                                                <page string="Response Data" name="response">
+                                                    <field name="process_response_message" groups="base.group_system"/>
+                                                </page>
+                                            </notebook>
+                                        <group string="Diagnostic context"><field name="diagnostic_operation"/><field name="diagnostic_source_model"/><field name="diagnostic_source_id"/><field name="diagnostic_http_status"/><field name="diagnostic_attempt"/><field name="diagnostic_duration_ms"/><field name="diagnostic_correlation_id"/><field name="diagnostic_details" groups="base.group_system"/></group></sheet>
+                                    </form>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+<record id="action_shopify_log" model="ir.actions.act_window">
+            <field name="name">Shopify Log</field>
+            <field name="res_model">shopify.log</field>
+            <field name="view_id" ref="view_shopify_log_tree_view"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Shopify Logs will display here
+                </p>
+            </field>
+        </record>
+<record id="action_shopify_log_instance_id" model="ir.actions.act_window">
+            <field name="name">Shopify Log Instance</field>
+            <field name="res_model">shopify.log</field>
+            <field name="view_id" ref="view_shopify_log_tree_view"/>
+            <field name="domain">[('instance_id', '=', active_id)]</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Shopify Logs will display here
+                </p>
+            </field>
+        </record>
+</odoo>

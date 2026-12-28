@@ -1,34 +1,17 @@
+import base64
 import json
-import logging
 import re
-import time
-
-import requests
+import uuid
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError
 from odoo.tools import plaintext2html
 
-_logger = logging.getLogger(__name__)
-
-# Hosts by environment: True = production, False = test (sandbox)
-INPOST_SHIPX_URL = {True: 'https://api-shipx-pl.easypack24.net',
-                    False: 'https://sandbox-api-shipx-pl.easypack24.net'}
-INPOST_POINTS_URL = {True: 'https://api.inpost.pl',
-                     False: 'https://sandbox-api-gateway-pl.easypack24.net'}
-INPOST_TRACKING_URL = 'https://inpost.pl/sledzenie-przesylek?number=%s'
-INPOST_TIMEOUT = (15, 60)  # (connect, read) seconds
-
-INPOST_LOCKER_SERVICES = ('inpost_locker_standard', 'inpost_locker_economy', 'inpost_locker_pass_thru')
-INPOST_LOCKER_TEMPLATES = ('small', 'medium', 'large')
-INPOST_LOCKER_MAX_WEIGHT = 25.0
-INPOST_DROPOFF_METHODS = ('parcel_locker', 'pok', 'courier_pok')
-# Statuses before the shipment is bought; a shipment can be cancelled only in 'created' / 'offers_prepared'
-INPOST_PENDING_STATUSES = ('created', 'offers_prepared', 'offer_selected')
-INPOST_CANCEL_STATUSES = ('created', 'offers_prepared')
-# The shipment is bought asynchronously: check its status this many times, waiting between checks
-INPOST_STATUS_CHECK_ATTEMPTS = 10
-INPOST_STATUS_CHECK_DELAY = 2
+# Outer size of the locker sizes in millimetres: height, width, length
+INPOST_LOCKER_DIMENSIONS = {'small': (80, 380, 640), 'medium': (190, 380, 640), 'large': (410, 380, 640)}
+INPOST_MAX_LENGTH = 255  # longest text accepted by InPost
+INPOST_UK_COUNTRIES = ('GB', 'IM', 'GG', 'JE')
+INPOST_WEEK_DAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
 
 class DeliveryCarrier(models.Model):
@@ -36,795 +19,589 @@ class DeliveryCarrier(models.Model):
 
     delivery_type = fields.Selection(selection_add=[('inpost', 'InPost')],
                                      ondelete={'inpost': 'set default'})
-    inpost_service_type = fields.Selection([
-        ('inpost_locker_standard', 'Parcel Locker Standard'),
-        ('inpost_locker_economy', 'Parcel Locker Economy'),
-        ('inpost_locker_pass_thru', 'Parcel Locker Pass-Thru'),
-        ('inpost_courier_standard', 'Courier Standard'),
-        ('inpost_courier_express_1000', 'Courier Express 10:00'),
-        ('inpost_courier_express_1200', 'Courier Express 12:00'),
-        ('inpost_courier_express_1700', 'Courier Express 17:00'),
-        ('inpost_courier_palette', 'Courier Pallet Standard'),
-    ], string="InPost Service", default='inpost_locker_standard',
-        help="InPost service used for the shipments of this shipping method.\n"
-             "- Parcel Locker services: the parcel is delivered to the InPost parcel locker chosen for the order.\n"
-             "- Courier services: the parcel is delivered by an InPost courier to the delivery address.\n"
-             "Only services included in your InPost contract can be used.")
+    inpost_service = fields.Selection([
+        ('door_to_door', 'Door to Door'),
+        ('door_to_locker', 'Door to Locker'),
+        ('locker_to_door', 'Locker to Door'),
+        ('locker_to_locker', 'Locker to Locker'),
+    ], string="InPost Service",
+        help="Door to Door: a courier collects the parcel at the warehouse and delivers it to the customer.\n"
+             "Door to Locker: a courier collects the parcel at the warehouse, the customer collects it from an InPost "
+             "point.\n"
+             "Locker to Door: you drop off the parcel at an InPost point, a courier delivers it to the customer.\n"
+             "Locker to Locker: you drop off the parcel at an InPost point, the customer collects it from an InPost "
+             "point.")
     inpost_use_locations = fields.Boolean(
-        string="Use InPost Points", compute='_compute_inpost_use_locations',
-        help="Technical field: set when the service delivers to a parcel locker. It enables the pick-up point "
-             "selection of Odoo (website checkout) for this shipping method.")
+        string="Use Pickup Point locations", compute='_compute_inpost_use_locations', store=True, readonly=False,
+        help="Enabled: the customer chooses the InPost point on a map at the website checkout, and you can choose it "
+             "on the sales order (tab 'InPost Points').\n"
+             "Disabled: no point can be chosen and the tab 'InPost Points' is hidden.\n"
+             "It is enabled automatically for the services that deliver to a locker.")
+    inpost_pickup_type = fields.Selection([
+        ('APM,PUDO', 'Parcel Lockers and Parcel Points'),
+        ('APM', 'Parcel Lockers'),
+        ('PUDO', 'Parcel Points'),
+    ], string="Pickup Point Type", default='APM,PUDO',
+        help="Points offered to the customer.\n"
+             "Parcel Lockers and Parcel Points: all InPost points.\n"
+             "Parcel Lockers: only the automatic parcel machines.\n"
+             "Parcel Points: only the shops and service points where the parcel is handed over by a person.")
+    inpost_drop_off_method = fields.Selection([
+        ('ANY_POINT', 'Any InPost Point'),
+        ('APM', 'Parcel Locker'),
+        ('PUDO', 'Parcel Point'),
+        ('HUB', 'InPost Branch'),
+    ], string="InPost Drop Off At", default='ANY_POINT',
+        help="Where you hand over the parcels of the services Locker to Door and Locker to Locker. Every parcel "
+             "becomes its own shipment.")
     inpost_default_package_type_id = fields.Many2one(
-        'stock.package.type', string="InPost Default Package Type", domain=[('package_carrier_type', '=', 'inpost')],
-        help="Package type used for the products that are not put in a package, and to estimate the rate on the "
-             "sales order. For courier services its length, width and height are sent to InPost in millimetres. "
-             "For parcel locker services the Carrier Code of the package type can hold the locker size: "
-             "small, medium or large.")
+        'stock.package.type', string="InPost Default Package Type",
+        domain=[('package_carrier_type', '=', 'inpost')],
+        help="Used for products that are not packed. Courier shipments need its height, width and length in mm.")
     inpost_locker_template = fields.Selection([
-        ('small', 'Small (A) - 8 x 38 x 64 cm, up to 25 kg'),
-        ('medium', 'Medium (B) - 19 x 38 x 64 cm, up to 25 kg'),
-        ('large', 'Large (C) - 41 x 38 x 64 cm, up to 25 kg'),
+        ('small', 'Small (A) - 8 x 38 x 64 cm'),
+        ('medium', 'Medium (B) - 19 x 38 x 64 cm'),
+        ('large', 'Large (C) - 41 x 38 x 64 cm'),
     ], string="InPost Default Locker Size", default='small',
-        help="Locker size sent for parcel locker shipments when the package type has no locker size in its "
-             "Carrier Code (small, medium or large).")
-    inpost_sending_method = fields.Selection([
-        ('dispatch_order', 'Courier Pickup (Dispatch Order)'),
-        ('parcel_locker', 'Drop Off at a Parcel Locker'),
-        ('pop', 'Drop Off at a Parcel Point'),
-        ('pok', 'Drop Off at a Customer Service Point'),
-        ('courier_pok', 'Drop Off at a Customer Service Point (Courier Services)'),
-        ('branch', 'Drop Off at an InPost Branch'),
-        ('any_point', 'Drop Off at Any Parcel Locker or Parcel Point'),
-    ], string="InPost Sending Method",
-        help="How the parcels are handed over to InPost.\n"
-             "- Courier Pickup: an InPost courier collects the parcels; create the pickup with the "
-             "'Create InPost Dispatch Order' action on the delivery orders.\n"
-             "- Drop Off options: you bring the parcels to the selected kind of InPost point.\n"
-             "Leave empty to use the default sending method of your InPost account.")
-    inpost_dropoff_point = fields.Char(
-        string="InPost Drop Off Point Code",
-        help="Code of the InPost point where you drop off the parcels (for example KRA010). "
-             "Required for the sending methods Parcel Locker and Customer Service Point.")
+        help="Dimensions used for locker shipments when the package has none.")
     inpost_label_format = fields.Selection([
-        ('pdf', 'PDF'),
-        ('zpl', 'ZPL'),
-        ('epl', 'EPL'),
-    ], string="InPost Label Format", default='pdf',
-        help="File format of the shipping label. PDF for office printers, ZPL or EPL for thermal label printers.")
-    inpost_label_type = fields.Selection([
-        ('A6', 'A6'),
-        ('normal', 'Normal (A4)'),
-        ('dpi300', '300 DPI (ZPL only)'),
-    ], string="InPost Label Type", default='A6',
-        help="Size of the shipping label. Courier services always return A6 labels. "
-             "300 DPI is available only with the ZPL format.")
+        ('application/pdf+json;format=A6', 'PDF A6'),
+        ('application/pdf+json;format=A4', 'PDF A4'),
+        ('text/zpl+json;dpi=203', 'ZPL 203 dpi'),
+        ('text/zpl+json;dpi=300', 'ZPL 300 dpi'),
+        ('text/epl2+json;dpi=203', 'EPL2 203 dpi (Poland only)'),
+    ], string="InPost Label Format", default='application/pdf+json;format=A6',
+        help="PDF for office printers, ZPL for Zebra printers. EPL2 works for shipments inside Poland only.")
     inpost_cash_on_delivery = fields.Boolean(
         string="InPost Cash on Delivery",
-        help="Collect the total amount of the sales order (in PLN) from the receiver at delivery. "
-             "For courier services InPost requires insurance with cash on delivery, so the same amount is "
-             "also insured.")
+        help="InPost collects the amount of the delivery order from the customer. Maximum 5000, in PLN inside "
+             "Poland and in EUR for other shipments. Your InPost contract must include it.")
     inpost_insurance = fields.Boolean(
         string="InPost Insurance",
-        help="Insure the shipment for the total amount of the sales order (declared value, in PLN).")
+        help="Insures the goods of the delivery order. Maximum 5000 per shipment, in PLN inside Poland and in EUR "
+             "for other shipments. Your InPost contract must include it.")
     inpost_sms_notification = fields.Boolean(
         string="InPost SMS Notification",
-        help="InPost sends SMS notifications about the shipment to the receiver (additional service 'sms').")
+        help="InPost informs the customer by SMS. Courier shipments from address to address inside Poland only.")
     inpost_email_notification = fields.Boolean(
         string="InPost Email Notification",
-        help="InPost sends email notifications about the shipment to the receiver (additional service 'email').")
+        help="InPost informs the customer by email. Courier shipments from address to address inside Poland only.")
     inpost_saturday_delivery = fields.Boolean(
         string="InPost Saturday Delivery",
-        help="Courier services only: deliver the shipment on Saturday (additional service 'saturday').")
-    inpost_delivery_time = fields.Selection([
-        ('dor1720', 'Delivery 17:00 - 20:00 (Courier Standard only)'),
-        ('forhour_9', 'Delivery by 9:00'),
-        ('forhour_10', 'Delivery by 10:00'),
-        ('forhour_11', 'Delivery by 11:00'),
-        ('forhour_12', 'Delivery by 12:00'),
-        ('forhour_13', 'Delivery by 13:00'),
-        ('forhour_14', 'Delivery by 14:00'),
-        ('forhour_15', 'Delivery by 15:00'),
-        ('forhour_16', 'Delivery by 16:00'),
-        ('forhour_17', 'Delivery by 17:00'),
-    ], string="InPost Delivery Time",
-        help="Courier services only, domestic, business days, charged on top of the base service.\n"
-             "- Delivery 17:00 - 20:00: evening delivery, only with Courier Standard.\n"
-             "- Delivery by an hour: delivery by the chosen full hour; the slots 9:00 to 12:00 are available "
-             "only in selected towns.")
-    inpost_point_limit = fields.Integer(
-        string="InPost Max Points", default=10,
-        help="Maximum number of InPost points returned by a point search (1 - 50).")
+        help="Inside Poland only: courier shipments from address to address, or weekend collection for shipments "
+             "from a parcel locker to a parcel locker that is open 24/7.")
+    inpost_evening_delivery = fields.Boolean(
+        string="InPost Evening Delivery",
+        help="Standard courier shipments from address to address inside Poland only. Not possible with Express.")
+    inpost_priority = fields.Selection(
+        [('STANDARD', 'Standard'), ('EXPRESS', 'Express')], string="InPost Priority",
+        help="Express works only for courier shipments from address to address inside Poland. Leave it empty to "
+             "use the default of InPost.")
+    inpost_export_reason = fields.Selection([
+        ('SALES', 'Sale'),
+        ('GIFT', 'Gift'),
+        ('SAMPLE', 'Sample'),
+        ('PERSONAL', 'Personal Goods'),
+    ], string="InPost Export Reason", default='SALES',
+        help="Reason for export sent to the customs. Used only for shipments that need a customs declaration.")
 
-    @api.depends('delivery_type', 'inpost_service_type')
+    @api.depends('inpost_service')
     def _compute_inpost_use_locations(self):
         for carrier in self:
-            carrier.inpost_use_locations = (carrier.delivery_type == 'inpost'
-                                            and carrier.inpost_service_type in INPOST_LOCKER_SERVICES)
-
-    @api.constrains('delivery_type', 'inpost_label_format', 'inpost_label_type', 'inpost_point_limit')
-    def _check_inpost_configuration(self):
-        for carrier in self.filtered(lambda c: c.delivery_type == 'inpost'):
-            if carrier.inpost_label_type == 'dpi300' and carrier.inpost_label_format != 'zpl':
-                raise ValidationError(_("The InPost label type 300 DPI can be used only with the ZPL label format."))
-            if not 1 <= carrier.inpost_point_limit <= 50:
-                raise ValidationError(_("InPost Max Points of the shipping method %s must be between 1 and 50.",
-                                        carrier.name))
+            carrier.inpost_use_locations = carrier.inpost_service in ('door_to_locker', 'locker_to_locker')
 
     # ------------------------------------------------------------------
-    # API request and error handling
-    # ------------------------------------------------------------------
-
-    def _inpost_get_company(self, company=False):
-        """ Return the company holding the InPost credentials, or raise a clear error """
-        company = company or self.company_id or self.env.company
-        if (not company.use_inpost_shipping_provider or not (company.inpost_api_token or '').strip()
-                or not (company.inpost_organization_id or '').strip()):
-            raise UserError(_("InPost is not configured for the company %s.\nOpen Settings > Companies, select the "
-                              "company, open the 'InPost Configuration' tab, enable InPost and fill in the "
-                              "API Token and the Organization ID.", company.name))
-        return company
-
-    def _inpost_send_request(self, method, path, company, payload=None, params=None, api='shipx',
-                             return_content=False):
-        """ Send a request to InPost and return the JSON answer (or the file content).
-            Every failure (no internet, timeout, expired token, InPost error) is raised as a readable UserError. """
-        base_url = (INPOST_POINTS_URL if api == 'points' else INPOST_SHIPX_URL)[bool(self.prod_environment)]
-        url = "%s%s" % (base_url, path)
-        headers = {
-            'Authorization': 'Bearer %s' % company.inpost_api_token.strip(),
-            'Content-Type': 'application/json',
-            'Accept-Language': 'en_GB',
-        }
-        data = json.dumps(payload) if payload is not None else None
-        self.log_xml("%s %s\nParams: %s\nData: %s" % (method, url, params or '', data or ''), 'inpost_request')
-        try:
-            response = requests.request(method, url, headers=headers, data=data, params=params,
-                                        timeout=INPOST_TIMEOUT)
-        except requests.exceptions.Timeout:
-            raise UserError(_("InPost did not answer in time. Please try again in a few minutes."))
-        except requests.exceptions.ConnectionError:
-            raise UserError(_("Odoo could not connect to InPost. Please check the internet connection of the "
-                              "server and try again."))
-        except requests.exceptions.RequestException as error:
-            raise UserError(_("The request to InPost could not be sent: %s", error))
-
-        self.log_xml("%s %s\n%s" % (response.status_code, url, '' if return_content else response.text),
-                     'inpost_response')
-        if response.status_code >= 400:
-            _logger.info("InPost error %s on %s %s: %s", response.status_code, method, url, response.text)
-            raise UserError(self._inpost_get_error_message(response))
-        if return_content:
-            return response.content
-        if not response.content:
-            return {}
-        try:
-            return response.json()
-        except ValueError:
-            _logger.info("InPost answer is not JSON on %s %s: %s", method, url, response.text)
-            raise UserError(_("InPost returned an unexpected answer. Please try again later."))
-
-    def _inpost_get_error_message(self, response):
-        """ Build a readable message from an InPost error answer """
-        status = response.status_code
-        try:
-            body = response.json()
-        except ValueError:
-            body = {}
-        if not isinstance(body, dict):
-            body = {}
-        error_code = body.get('error') or body.get('key') or ''
-        environment = _("production") if self.prod_environment else _("test (sandbox)")
-        if status == 401:
-            message = _("InPost refused the API token: it is missing, expired or not valid for the %s "
-                        "environment.\nCreate a new token in InPost Parcel Manager (My Account > API) and update "
-                        "it on the company (InPost Configuration tab).", environment)
-        elif status == 403:
-            message = _("InPost denied the access: the API token has no rights for this organization or action. "
-                        "Check the Organization ID and the token on the company.")
-        elif status == 404:
-            message = _("InPost could not find the requested record. If this happens for every request, check "
-                        "that the Organization ID belongs to the %s environment.", environment)
-        elif status == 429:
-            message = _("InPost received too many requests. Please wait a moment and try again.")
-        elif status >= 500:
-            message = _("The InPost service is temporarily unavailable (HTTP %s). Please try again later.", status)
-        else:
-            message = _("InPost could not process the request.")
-        lines = [message]
-        if body.get('message') and status not in (401, 403):
-            lines.append(body['message'])
-        if error_code:
-            lines.append(_("Error code: %s", error_code))
-        details = self._inpost_format_error_details(body.get('details'))
-        if details:
-            lines.append(_("Details:\n%s", "\n".join("- %s" % line for line in details)))
-        return "\n".join(lines)
-
-    def _inpost_format_error_details(self, details, prefix=''):
-        """ Flatten the InPost 'details' (nested dict / list) to lines like 'receiver.phone: invalid_format' """
-        lines = []
-        if isinstance(details, dict):
-            for key, value in details.items():
-                lines += self._inpost_format_error_details(value, "%s.%s" % (prefix, key) if prefix else str(key))
-        elif isinstance(details, list):
-            if all(not isinstance(value, (dict, list)) for value in details):
-                text = ", ".join(str(value) for value in details)
-                if text:
-                    lines.append("%s: %s" % (prefix, text) if prefix else text)
-            else:
-                for index, value in enumerate(details, start=1):
-                    lines += self._inpost_format_error_details(value, "%s[%s]" % (prefix, index))
-        elif details not in (None, ''):
-            lines.append("%s: %s" % (prefix, details) if prefix else str(details))
-        return lines
-
-    # ------------------------------------------------------------------
-    # Data helpers
-    # ------------------------------------------------------------------
-
-    def _inpost_is_locker(self):
-        return self.inpost_service_type in INPOST_LOCKER_SERVICES
-
-    def _inpost_get_contact(self, partner):
-        """ A pick-up point address (website checkout) is a child of the real customer: use the customer """
-        return partner.parent_id if partner.is_pickup_location and partner.parent_id else partner
-
-    def _inpost_format_phone(self, phone):
-        """ InPost expects the 9 digits of a Polish number, without +48 / 0048 """
-        digits = re.sub(r'\D', '', phone or '')
-        if len(digits) == 13 and digits.startswith('0048'):
-            digits = digits[4:]
-        elif len(digits) == 11 and digits.startswith('48'):
-            digits = digits[2:]
-        return digits
-
-    def _inpost_format_zip(self, zip_code, country_code):
-        """ Polish post codes are sent as NN-NNN """
-        zip_code = (zip_code or '').strip()
-        digits = re.sub(r'\D', '', zip_code)
-        if country_code == 'PL' and len(digits) == 5:
-            return "%s-%s" % (digits[:2], digits[2:])
-        return zip_code
-
-    def _inpost_split_street(self, partner):
-        """ Return (street, building number) from the partner street """
-        address_line = (partner.street or '').strip()
-        house_number = (re.search(r'\s(\d{1,5}\s?[a-zA-Z]?(?:\s?[-/]\s?\d{1,5}\s?[a-zA-Z]?)?)\s*$', address_line)
-                        or re.search(r'^(\d{1,5}\s?[a-zA-Z]?)\s', address_line))
-        street = address_line
-        building_number = ''
-        if house_number:
-            street = (address_line[:house_number.start(1)] + address_line[house_number.end(1):]).strip(" ,")
-            building_number = house_number.group(1).replace(" ", "")
-        if not building_number and partner.street2:
-            building_number = partner.street2.strip()
-        return street, building_number
-
-    def _inpost_split_name(self, name):
-        parts = (name or '').split()
-        if len(parts) < 2:
-            return (parts[0], parts[0]) if parts else ('', '')
-        return " ".join(parts[:-1]), parts[-1]
-
-    def _inpost_check_partner(self, partner, partner_label, need_address=True, need_email=False,
-                              is_sender=False):
-        """ Check the data InPost needs before sending the request, with a clear message """
-        contact = self._inpost_get_contact(partner)
-        missing = []
-        if need_address:
-            for field_name in ('street', 'city', 'zip', 'country_id'):
-                if not partner[field_name]:
-                    missing.append(partner._fields[field_name].string)
-        if not contact.phone:
-            missing.append(contact._fields['phone'].string)
-        if need_email and not contact.email:
-            missing.append(contact._fields['email'].string)
-        if missing:
-            raise UserError(_("InPost needs more data on the %(label)s %(name)s.\nMissing field(s): %(fields)s",
-                              label=partner_label, name=contact.display_name, fields=", ".join(missing)))
-        phone = self._inpost_format_phone(contact.phone)
-        country_code = (partner.country_id.code or contact.country_id.code or 'PL') if need_address else 'PL'
-        if (is_sender or country_code == 'PL') and len(phone) != 9:
-            raise UserError(_("InPost needs a Polish phone number of 9 digits on the %(label)s %(name)s "
-                              "(found: %(phone)s).", label=partner_label, name=contact.display_name,
-                              phone=contact.phone))
-        return True
-
-    def _inpost_prepare_party(self, partner, with_address=True):
-        """ Receiver / sender data """
-        contact = self._inpost_get_contact(partner)
-        first_name, last_name = self._inpost_split_name(contact.name)
-        values = {
-            'first_name': first_name,
-            'last_name': last_name,
-            'phone': self._inpost_format_phone(contact.phone),
-        }
-        company_name = contact.name if contact.is_company else contact.commercial_company_name
-        if company_name:
-            values['company_name'] = company_name
-        if contact.email:
-            values['email'] = contact.email
-        if with_address:
-            street, building_number = self._inpost_split_street(partner)
-            values['address'] = {
-                'street': street,
-                'building_number': building_number,
-                'city': partner.city or '',
-                'post_code': self._inpost_format_zip(partner.zip, partner.country_id.code),
-                'country_code': partner.country_id.code or '',
-            }
-        return values
-
-    def _inpost_get_package_type(self):
-        return self.inpost_default_package_type_id or self.env['stock.package.type']
-
-    def _inpost_convert_weight_to_kg(self, weight):
-        weight_uom = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
-        kg_uom = self.env.ref('uom.product_uom_kgm')
-        return weight_uom._compute_quantity(weight, kg_uom, round=False)
-
-    def _inpost_prepare_parcels(self, packages):
-        """ Locker parcels are sent with a locker size, courier parcels with dimensions (mm) and weight (kg) """
-        parcels = []
-        for index, package in enumerate(packages, start=1):
-            weight = round(self._inpost_convert_weight_to_kg(package.weight), 2)
-            package_name = package.name or str(index)
-            if self._inpost_is_locker():
-                if weight > INPOST_LOCKER_MAX_WEIGHT:
-                    raise UserError(_("InPost parcel locker parcels can weigh up to 25 kg. The package %(name)s "
-                                      "weighs %(weight)s kg.", name=package_name, weight=weight))
-                template = package.packaging_type if package.packaging_type in INPOST_LOCKER_TEMPLATES \
-                    else self.inpost_locker_template
-                parcels.append({'template': template})
-            else:
-                dimension = package.dimension
-                if not all(dimension.values()):
-                    raise UserError(_("InPost courier shipments need the length, width and height (in mm) of every "
-                                      "package. Set them on the package type of the package %s, or on the "
-                                      "InPost Default Package Type of the shipping method.", package_name))
-                parcels.append({
-                    'id': str(index),
-                    'dimensions': {
-                        'length': str(int(dimension['length'])),
-                        'width': str(int(dimension['width'])),
-                        'height': str(int(dimension['height'])),
-                        'unit': 'mm',
-                    },
-                    'weight': {'amount': str(weight), 'unit': 'kg'},
-                    'is_non_standard': False,
-                })
-        return parcels
-
-    def _inpost_get_amount_pln(self, order, company):
-        """ Order total in PLN, used for cash on delivery and insurance """
-        if not order:
-            return 0.0
-        pln_currency = self.env.ref('base.PLN', raise_if_not_found=False)
-        amount = order.amount_total
-        if pln_currency and order.currency_id != pln_currency:
-            amount = order.currency_id._convert(amount, pln_currency, company, fields.Date.context_today(self))
-        return round(amount, 2)
-
-    def _inpost_convert_from_pln(self, amount, company):
-        pln_currency = self.env.ref('base.PLN', raise_if_not_found=False)
-        if amount and pln_currency and company.currency_id != pln_currency:
-            amount = pln_currency._convert(amount, company.currency_id, company, fields.Date.context_today(self))
-        return amount
-
-    def _inpost_prepare_shipment(self, receiver, sender, parcels, reference, amount, target_point):
-        """ One InPost shipment (simplified mode) """
-        is_locker = self._inpost_is_locker()
-        values = {
-            'receiver': self._inpost_prepare_party(receiver, with_address=not is_locker),
-            'sender': self._inpost_prepare_party(sender),
-            'parcels': parcels,
-            'service': self.inpost_service_type,
-        }
-        if reference and len(reference) >= 3:
-            values['reference'] = reference[:100]
-        custom_attributes = {}
-        if is_locker:
-            custom_attributes['target_point'] = target_point
-        if self.inpost_sending_method:
-            custom_attributes['sending_method'] = self.inpost_sending_method
-            if self.inpost_sending_method in INPOST_DROPOFF_METHODS:
-                custom_attributes['dropoff_point'] = (self.inpost_dropoff_point or '').strip()
-        if custom_attributes:
-            values['custom_attributes'] = custom_attributes
-        additional_services = []
-        if self.inpost_sms_notification:
-            additional_services.append('sms')
-        if self.inpost_email_notification:
-            additional_services.append('email')
-        if not is_locker:
-            if self.inpost_saturday_delivery:
-                additional_services.append('saturday')
-            if self.inpost_delivery_time:
-                additional_services.append(self.inpost_delivery_time)
-        if additional_services:
-            values['additional_services'] = additional_services
-        if amount:
-            if self.inpost_cash_on_delivery:
-                values['cod'] = {'amount': amount, 'currency': 'PLN'}
-            if self.inpost_insurance or (self.inpost_cash_on_delivery and not is_locker):
-                values['insurance'] = {'amount': amount, 'currency': 'PLN'}
-        return values
-
-    def _inpost_prepare_shipments(self, receiver, sender, parcels, reference, amount, target_point):
-        """ A courier shipment carries all parcels; a locker shipment carries one parcel, so every locker
-            parcel becomes its own shipment. Cash on delivery and insurance are set on the first shipment. """
-        groups = [[parcel] for parcel in parcels] if self._inpost_is_locker() else [parcels]
-        return [self._inpost_prepare_shipment(receiver, sender, group, reference, amount if index == 0 else 0.0,
-                                              target_point)
-                for index, group in enumerate(groups)]
-
-    def _inpost_check_options(self, amount):
-        if self.inpost_sending_method in INPOST_DROPOFF_METHODS and not (self.inpost_dropoff_point or '').strip():
-            raise UserError(_("Set the InPost Drop Off Point Code on the shipping method %s: it is required for the "
-                              "selected InPost sending method.", self.name))
-        if (self.inpost_cash_on_delivery or self.inpost_insurance) and amount < 1:
-            raise UserError(_("InPost cash on delivery and insurance use the sales order total. This delivery has "
-                              "no sales order amount, so disable these options on the shipping method %s or ship "
-                              "from a sales order.", self.name))
-
-    # ------------------------------------------------------------------
-    # Pick-up points (parcel lockers)
-    # ------------------------------------------------------------------
-
-    def _inpost_search_points(self, partner, company, limit=False):
-        """ Parcel lockers closest to the post code of the partner, nearest first """
-        country_code = partner.country_id.code
-        if country_code and country_code != 'PL':
-            raise UserError(_("InPost parcel lockers are available in Poland only. The delivery address country "
-                              "is %s.", partner.country_id.name))
-        post_code = self._inpost_format_zip(partner.zip, 'PL')
-        if not post_code:
-            raise UserError(_("To search InPost parcel lockers, the delivery address needs a post code."))
-        params = {
-            'relative_post_code': post_code,
-            'type': 'parcel_locker',
-            'sort_by': 'distance_to_relative_point',
-            'sort_order': 'asc',
-            'per_page': limit or self.inpost_point_limit or 10,
-        }
-        result = self._inpost_send_request('GET', '/v1/points', company, params=params, api='points')
-        items = result.get('items') if isinstance(result, dict) else []
-        return items or []
-
-    def _inpost_prepare_point_values(self, point):
-        details = point.get('address_details') or {}
-        address = point.get('address') or {}
-        street = " ".join(filter(None, [details.get('street'), details.get('building_number')])) \
-            or address.get('line1') or ''
-        try:
-            distance = float(point.get('distance') or 0.0)
-        except (TypeError, ValueError):
-            distance = 0.0
-        return {
-            'name': point.get('name') or '',
-            'location_description': point.get('location_description') or '',
-            'street': street,
-            'zip': details.get('post_code') or '',
-            'city': details.get('city') or '',
-            'distance': round(distance / 1000.0, 2),
-            'opening_hours': '24/7' if point.get('location_247') else (point.get('opening_hours') or ''),
-        }
-
-    def _inpost_get_close_locations(self, partner_address, **kwargs):
-        """ Pick-up point selection of Odoo (website checkout): called when inpost_use_locations is set """
-        company = self._inpost_get_company()
-        locations = []
-        for point in self._inpost_search_points(partner_address, company):
-            values = self._inpost_prepare_point_values(point)
-            if not values['name']:
-                continue
-            location = point.get('location') or {}
-            opening_hours = {str(day): ['00:00 - 24:00'] for day in range(7)} if point.get('location_247') else {}
-            locations.append({
-                'id': values['name'],
-                'name': values['name'],
-                'street': values['street'],
-                'city': values['city'],
-                'zip_code': values['zip'],
-                'country_code': 'PL',
-                'latitude': str(location.get('latitude') or ''),
-                'longitude': str(location.get('longitude') or ''),
-                'opening_hours': opening_hours,
-                'additional_data': {'location_description': values['location_description'],
-                                    'opening_hours': values['opening_hours']},
-            })
-        return locations
-
-    def _inpost_get_order_point(self, order, company):
-        """ Locker used to calculate the rate: the one chosen on the order, else the nearest one """
-        location = order.pickup_location_data
-        if isinstance(location, dict) and location.get('id'):
-            return location['id']
-        points = self._inpost_search_points(order.partner_shipping_id, company, limit=1)
-        if not points or not points[0].get('name'):
-            raise UserError(_("No InPost parcel locker was found near the delivery address."))
-        return points[0]['name']
-
-    # ------------------------------------------------------------------
-    # Shipment status
-    # ------------------------------------------------------------------
-
-    def _inpost_get_shipment_state(self, shipment):
-        """ Return 'confirmed', 'pending', 'failed' or 'canceled' for an InPost shipment """
-        status = shipment.get('status')
-        if status == 'canceled':
-            return 'canceled'
-        if any(transaction.get('status') == 'failure' for transaction in shipment.get('transactions') or []):
-            return 'failed'
-        if status in INPOST_PENDING_STATUSES:
-            offers = shipment.get('offers') or []
-            if status == 'offers_prepared' and offers and all(
-                    offer.get('status') not in ('available', 'selected', 'bought') for offer in offers):
-                return 'failed'
-            return 'pending'
-        return 'confirmed' if shipment.get('tracking_number') else 'pending'
-
-    def _inpost_get_shipment_error(self, shipment):
-        reasons = []
-        for transaction in shipment.get('transactions') or []:
-            if transaction.get('status') == 'failure':
-                reasons += self._inpost_format_error_details(
-                    transaction.get('details') or transaction.get('message') or _("payment failure"))
-        for offer in shipment.get('offers') or []:
-            if offer.get('status') not in ('available', 'selected', 'bought'):
-                reasons += self._inpost_format_error_details(
-                    offer.get('unavailability_reasons') or _("offer %s", offer.get('status') or _("unavailable")))
-        return reasons or [_("InPost could not complete the shipment.")]
-
-    def _inpost_wait_for_shipments(self, shipment_ids, company):
-        """ The shipment is bought asynchronously: read it until it is no longer pending.
-            A read failure stops the waiting (the shipment stays pending, it can be updated later). """
-        shipments = {}
-        for attempt in range(INPOST_STATUS_CHECK_ATTEMPTS):
-            pending_ids = [shipment_id for shipment_id in shipment_ids
-                           if self._inpost_get_shipment_state(shipments.get(shipment_id, {})) == 'pending']
-            if not pending_ids:
-                break
-            time.sleep(INPOST_STATUS_CHECK_DELAY)
-            try:
-                for shipment_id in pending_ids:
-                    shipments[shipment_id] = self._inpost_send_request('GET', '/v1/shipments/%s' % shipment_id,
-                                                                       company)
-            except UserError as error:
-                _logger.info("InPost shipment status could not be read: %s", error)
-                break
-        return shipments
-
-    def _inpost_delete_shipments(self, shipment_ids, company):
-        """ Best effort cancellation of shipments that were not bought """
-        for shipment_id in shipment_ids:
-            try:
-                self._inpost_send_request('DELETE', '/v1/shipments/%s' % shipment_id, company)
-            except UserError as error:
-                _logger.info("InPost shipment %s could not be cancelled: %s", shipment_id, error)
-
-    def _inpost_get_shipment_price(self, shipment):
-        offer = shipment.get('selected_offer') or {}
-        try:
-            return float(offer.get('rate') or 0.0)
-        except (TypeError, ValueError):
-            return 0.0
-
-    def _inpost_download_label(self, picking, shipment_id, tracking_number, company):
-        """ Return (file name, content) of the label, or None with a note on the delivery order """
-        params = {'format': self.inpost_label_format, 'type': self.inpost_label_type}
-        try:
-            content = self._inpost_send_request('GET', '/v1/shipments/%s/label' % shipment_id, company,
-                                                params=params, return_content=True)
-        except UserError as error:
-            picking.message_post(body=plaintext2html(_(
-                "The InPost label of the tracking number %(tracking)s could not be downloaded. Use the "
-                "'Get InPost Label' button to try again.\n%(error)s", tracking=tracking_number, error=error)))
-            return None
-        name = "%s-%s.%s" % (self._get_delivery_label_prefix(), tracking_number, self.inpost_label_format)
-        return name, content
-
-    def _inpost_update_picking(self, picking, shipments=None, all_labels=False):
-        """ Store the status of the InPost shipments on the delivery order and attach the labels of the newly
-            confirmed shipments (or of all confirmed shipments with all_labels).
-            Return the new tracking numbers and their price in the company currency. """
-        company = self._inpost_get_company(picking.company_id)
-        shipment_ids = picking._inpost_get_shipment_ids()
-        if shipments is None:
-            shipments = {shipment_id: self._inpost_send_request('GET', '/v1/shipments/%s' % shipment_id, company)
-                         for shipment_id in shipment_ids}
-        known_tracking = picking._inpost_get_tracking_numbers()
-        new_tracking, attachments, statuses, price = [], [], [], 0.0
-        for shipment_id in shipment_ids:
-            shipment = shipments.get(shipment_id)
-            if not shipment:
-                statuses.append("%s: %s" % (shipment_id, _("not checked")))
-                continue
-            statuses.append("%s: %s" % (shipment_id, shipment.get('status') or _("unknown")))
-            tracking_number = shipment.get('tracking_number')
-            if self._inpost_get_shipment_state(shipment) != 'confirmed' or not tracking_number:
-                continue
-            is_new = tracking_number not in known_tracking
-            if is_new:
-                new_tracking.append(tracking_number)
-                price += self._inpost_get_shipment_price(shipment)
-            if is_new or all_labels:
-                label = self._inpost_download_label(picking, shipment_id, tracking_number, company)
-                if label:
-                    attachments.append(label)
-        picking.inpost_shipment_status = "\n".join(statuses)
-        if attachments:
-            picking.message_post(body=_("InPost shipping label(s) attached."), attachments=attachments)
-        return new_tracking, self._inpost_convert_from_pln(price, company)
-
-    # ------------------------------------------------------------------
-    # Odoo shipping provider API
+    # Odoo shipping provider methods
     # ------------------------------------------------------------------
 
     def inpost_rate_shipment(self, order):
-        """ Real-time rate from InPost (POST /shipments/calculate) """
-        try:
-            company = self._inpost_get_company(order.company_id)
-            receiver = order.partner_shipping_id
-            sender = order.warehouse_id.partner_id or order.company_id.partner_id
-            is_locker = self._inpost_is_locker()
-            self._inpost_check_partner(receiver, _("customer"), need_address=not is_locker, need_email=is_locker)
-            self._inpost_check_partner(sender, _("warehouse address"), is_sender=True)
-            amount = self._inpost_get_amount_pln(order, company)
-            self._inpost_check_options(amount)
-            packages = self._get_packages_from_order(order, self._inpost_get_package_type())
-            parcels = self._inpost_prepare_parcels(packages)
-            target_point = self._inpost_get_order_point(order, company) if is_locker else False
-            shipments = self._inpost_prepare_shipments(receiver, sender, parcels, order.name, amount, target_point)
-            for index, shipment in enumerate(shipments, start=1):
-                shipment['id'] = str(index)
-            result = self._inpost_send_request(
-                'POST', '/v1/organizations/%s/shipments/calculate' % company.inpost_organization_id.strip(),
-                company, {'shipments': shipments})
-        except UserError as error:
-            return {'success': False, 'price': 0.0, 'error_message': str(error), 'warning_message': False}
-
-        if not isinstance(result, list) or not result:
-            return {'success': False, 'price': 0.0, 'warning_message': False,
-                    'error_message': _("InPost did not return a rate for this order.")}
-        price, errors, without_price = 0.0, [], False
-        for line in result:
-            if line.get('key') or line.get('message'):
-                errors.append(line.get('message') or line.get('key'))
-            elif line.get('calculated_charge_amount') in (None, ''):
-                without_price = True
-            else:
-                price += float(line['calculated_charge_amount'])
-        if errors:
-            return {'success': False, 'price': 0.0, 'warning_message': False,
-                    'error_message': _("InPost could not calculate the rate:\n%s", "\n".join(errors))}
-        if without_price:
-            return {'success': True, 'price': 0.0, 'error_message': False,
-                    'warning_message': _("InPost returned no price for this order. This is normal for postpaid "
-                                         "(contract) accounts: the shipping cost is invoiced by InPost.")}
-        return {'success': True, 'price': self._inpost_convert_from_pln(price, company), 'error_message': False,
-                'warning_message': False}
+        """ InPost has no price request: use the fixed price of the delivery method """
+        return {'success': True, 'price': self.fixed_price, 'error_message': False, 'warning_message': False}
 
     def inpost_send_shipping(self, pickings):
-        """ Create the InPost shipment(s), wait until they are bought and attach the labels """
+        """ Create the InPost shipment(s) of every delivery order and attach the labels """
+        if not self.inpost_service:
+            raise UserError(_("Select the InPost Service on the shipping method %s.", self.name))
+        from_locker = self.inpost_service in ('locker_to_door', 'locker_to_locker')
+        to_locker = self.inpost_service in ('door_to_locker', 'locker_to_locker')
         result = []
         for picking in pickings:
-            if picking.inpost_shipment_ref:
-                # Shipment already created and waiting for InPost: never create it twice
-                new_tracking, price = self._inpost_update_picking(picking)
-                result.append({'exact_price': price, 'tracking_number': ",".join(new_tracking)})
-                continue
+            # 1. Countries, point and currencies of the delivery order
+            company = picking.company_id.sudo()
+            organization_id = (company.inpost_organization_id or '').strip()
+            route = self._inpost_get_route(picking)
+            if to_locker and not route['point']:
+                raise UserError(_("Select an InPost point on the sales order of %s (tab 'InPost Points') before you "
+                                  "validate the delivery order.", picking.name))
 
-            company = self._inpost_get_company(picking.company_id)
-            is_locker = self._inpost_is_locker()
-            receiver = picking.partner_id
-            sender = picking.picking_type_id.warehouse_id.partner_id or picking.company_id.partner_id
-            self._inpost_check_partner(receiver, _("customer"), need_address=not is_locker, need_email=is_locker)
-            self._inpost_check_partner(sender, _("warehouse address"), is_sender=True)
-            target_point = picking.inpost_target_point if is_locker else False
-            if is_locker and not target_point:
-                raise UserError(_("Select the InPost parcel locker for the delivery order %s: open the 'InPost' tab, "
-                                  "click 'Search InPost Points' and select a point.", picking.name))
-            amount = self._inpost_get_amount_pln(picking.sale_id, company)
-            self._inpost_check_options(amount)
-            packages = self._get_packages_from_picking(picking, self._inpost_get_package_type())
-            parcels = self._inpost_prepare_parcels(packages)
-            shipments_values = self._inpost_prepare_shipments(receiver, sender, parcels,
-                                                              picking.origin or picking.name, amount, target_point)
+            # 2. Sender, receiver and addresses
+            sender_data = self._inpost_prepare_party(route['sender'])
+            receiver_data = self._inpost_prepare_party(route['receiver'])
+            if from_locker:
+                origin = {'countryCode': route['origin'],
+                          'shippingMethod': self.inpost_drop_off_method or 'ANY_POINT'}
+                if route['origin'] == 'GB':
+                    origin['subdivisionCode'] = 'GB-NIR' if route['from_northern_ireland'] else 'GB-GBN'
+            else:
+                origin = self._inpost_prepare_address(route['sender'])
+            if to_locker:
+                destination = {'countryCode': route['destination'], 'pointId': route['point']}
+            else:
+                destination = self._inpost_prepare_address(route['receiver'])
 
-            path = '/v1/organizations/%s/shipments' % company.inpost_organization_id.strip()
-            shipment_ids = []
-            try:
-                for shipment_values in shipments_values:
-                    response = self._inpost_send_request('POST', path, company, shipment_values)
-                    if not response.get('id'):
-                        raise UserError(_("InPost did not return a shipment number. Please try again."))
-                    shipment_ids.append(str(response['id']))
-            except UserError:
-                self._inpost_delete_shipments(shipment_ids, company)
-                raise
+            # 3. Parcels: size (mm) and weight (kg) of every package
+            packages = self._get_packages_from_picking(picking, self.inpost_default_package_type_id)
+            parcels = []
+            for number, package in enumerate(packages, start=1):
+                height, width, length = [int(package.dimension.get(key) or 0) for key in ('height', 'width', 'length')]
+                if not (height and width and length) and (from_locker or to_locker):
+                    # A locker shipment without dimensions uses the size of a locker
+                    height, width, length = INPOST_LOCKER_DIMENSIONS.get(
+                        package.packaging_type, INPOST_LOCKER_DIMENSIONS[self.inpost_locker_template or 'small'])
+                # InPost prints one line only: package, order and delivery order
+                label_text = " - ".join(filter(None, [
+                    "%s (%s/%s)" % (package.name or '', number, len(packages)), picking.origin, picking.name]))
+                parcels.append({
+                    'type': 'STANDARD',
+                    'dimensions': {'length': length, 'width': width, 'height': height, 'unit': 'MM'},
+                    'weight': {'amount': round(self._inpost_convert_weight_to_kg(package.weight), 2), 'unit': 'KG'},
+                    'remarks': {'label': [{'type': 'PLAIN_TEXT', 'content': label_text[:INPOST_MAX_LENGTH]}]},
+                    'references': {'custom': {'package': package.name or picking.name}},
+                })
+            # 4. Services enabled on the delivery method
+            door_to_door = self.inpost_service == 'door_to_door'
+            services = []
+            if self.inpost_priority:
+                services.append({'id': 'priority', 'value': self.inpost_priority})
+            if door_to_door and self.inpost_sms_notification:
+                services.append({'id': 'smsNotification', 'value': True})
+            if door_to_door and self.inpost_email_notification:
+                services.append({'id': 'emailNotification', 'value': True})
+            if door_to_door and self.inpost_evening_delivery:
+                services.append({'id': 'eveningDelivery', 'value': True})
+            if self.inpost_saturday_delivery and (door_to_door or (
+                    self.inpost_service == 'locker_to_locker' and self.inpost_drop_off_method == 'APM')):
+                services.append({'id': 'saturdayDelivery', 'value': True})
 
-            shipments = self._inpost_wait_for_shipments(shipment_ids, company)
-            failed_ids = [shipment_id for shipment_id in shipment_ids
-                          if self._inpost_get_shipment_state(shipments.get(shipment_id, {})) == 'failed']
-            if failed_ids:
-                reasons = []
-                for shipment_id in failed_ids:
-                    reasons += self._inpost_get_shipment_error(shipments[shipment_id])
-                self._inpost_delete_shipments(failed_ids, company)
-                message = _("InPost could not buy the shipment for the delivery order %(name)s:\n%(reasons)s\n"
-                            "For prepaid accounts, check the balance in InPost Parcel Manager.",
-                            name=picking.name, reasons="\n".join("- %s" % reason for reason in reasons))
-                if len(failed_ids) == len(shipment_ids):
-                    raise UserError(message)
-                picking.message_post(body=plaintext2html(message))
-                shipment_ids = [shipment_id for shipment_id in shipment_ids if shipment_id not in failed_ids]
+            # 5. Amounts and customs. Outside Poland InPost gives a label only for the first parcel of a shipment, and
+            # shipments from / to a point hold one parcel only: every package becomes its own shipment
+            self._inpost_set_picking_amounts(picking)
+            one_parcel = from_locker or to_locker or route['origin'] != 'PL' or route['destination'] != 'PL'
+            parcel_groups = [[parcel] for parcel in parcels] if one_parcel else [parcels]
+            customs = self._inpost_prepare_customs(picking, packages, parcels, len(parcel_groups))
+            cod_amount = picking.inpost_cod_amount if self.inpost_cash_on_delivery else 0.0
+            covers = [picking.inpost_insurance_amount if self.inpost_insurance else 0.0]
+            if len(parcel_groups) > 1:
+                # Share the insurance by the value of the goods in every parcel
+                goods = [self._inpost_get_goods_value(
+                    self._inpost_get_move_lines(picking, package), picking.inpost_currency_id) for package in packages]
+                covers = [round(covers[0] * value / sum(goods) if sum(goods) else covers[0] / len(goods), 2)
+                          for value in goods]
 
-            picking.inpost_shipment_ref = ",".join(shipment_ids)
-            new_tracking, price = self._inpost_update_picking(picking, shipments)
-            if len(new_tracking) < len(shipment_ids):
-                picking.message_post(body=_("InPost is still processing the shipment. Use the 'Update InPost "
-                                            "Status' button on the delivery order to get the tracking number and "
-                                            "the label."))
-            result.append({'exact_price': price, 'tracking_number': ",".join(new_tracking)})
+            shipments = []
+            for index, group in enumerate(parcel_groups):
+                amounts = []
+                cover = covers[index]
+                if cod_amount and index == 0:
+                    amounts.append({'id': 'cashOnDelivery', 'value': cod_amount,
+                                    'currency': picking.inpost_currency_id.name})
+                    if door_to_door:
+                        cover = max(cover, cod_amount)  # courier shipments: insurance >= cash on delivery
+                if cover:
+                    amounts.append({'id': 'additionalCover', 'value': cover,
+                                    'currency': picking.inpost_currency_id.name})
+                shipment = {
+                    'sender': sender_data,
+                    'recipient': receiver_data,
+                    'origin': origin,
+                    'destination': destination,
+                    'references': {'custom': {'order': (picking.origin or picking.name)[:100]}},
+                }
+                if services or amounts:
+                    shipment['valueAddedServices'] = services + amounts
+                shipment['parcels'] = group
+                if customs:
+                    shipment['customsClearance'] = customs
+                shipments.append(shipment)
+
+            # 6. Send the shipments
+            tracking_numbers = []
+            for index, shipment in enumerate(shipments):
+                # The same key is sent when Odoo repeats the request, so InPost does not create the shipment twice
+                key = "%s-%s-%s-%s-%s" % (self.env.cr.dbname, picking.id, picking.inpost_attempt, index,
+                                          json.dumps(shipment, sort_keys=True))
+                try:
+                    response = self._inpost_send_request(
+                        'POST', '/shipping/v2/organizations/%s/shipments' % organization_id,
+                        company, data=shipment,
+                        headers={'X-Deduplication-Id': str(uuid.uuid5(uuid.NAMESPACE_URL, key))})
+                    if not response.get('trackingNumber'):
+                        raise UserError(_("InPost did not return a tracking number: %s", json.dumps(response)))
+                except UserError as error:
+                    if not tracking_numbers:
+                        raise
+                    # Keep the shipments already created, else their numbers would be lost
+                    picking.message_post(body=plaintext2html(_(
+                        "Only %(done)s of %(total)s InPost shipments were created. Create the others in the InPost "
+                        "Merchant Portal.\n%(error)s",
+                        done=len(tracking_numbers), total=len(shipments), error=error)))
+                    break
+                tracking_numbers.append(response['trackingNumber'])
+
+            # 7. Labels
+            self._inpost_attach_labels(picking, tracking_numbers, company)
+            result.append({'exact_price': self.fixed_price, 'tracking_number': ",".join(tracking_numbers)})
         return result
 
     def inpost_get_tracking_link(self, picking):
-        tracking_numbers = picking._inpost_get_tracking_numbers()
-        if len(tracking_numbers) > 1:
-            return json.dumps([[number, INPOST_TRACKING_URL % number] for number in tracking_numbers])
-        return INPOST_TRACKING_URL % (tracking_numbers[0] if tracking_numbers else '')
+        tracking_url = ((picking.company_id or self.company_id).sudo().inpost_tracking_url or '').strip()
+        if not tracking_url:
+            return False
+        numbers = picking._inpost_get_tracking_numbers()
+        if len(numbers) > 1:
+            return json.dumps([[number, tracking_url + number] for number in numbers])
+        return tracking_url + (numbers[0] if numbers else '')
 
     def inpost_cancel_shipment(self, pickings):
-        """ InPost cancels a shipment only before it is bought (status created / offers prepared) """
-        for picking in pickings:
-            company = self._inpost_get_company(picking.company_id)
-            shipment_ids = picking._inpost_get_shipment_ids()
-            shipment_states = {}
-            for shipment_id in shipment_ids:
-                shipment = self._inpost_send_request('GET', '/v1/shipments/%s' % shipment_id, company)
-                shipment_states[shipment_id] = shipment.get('status')
-                if shipment.get('status') not in INPOST_CANCEL_STATUSES and shipment.get('status') != 'canceled':
-                    raise UserError(_("InPost cannot cancel the shipment %(id)s through the API: its status is "
-                                      "'%(status)s'. InPost cancels a shipment only before its label is created. "
-                                      "Cancel it in InPost Parcel Manager or contact InPost customer service.",
-                                      id=shipment_id, status=shipment.get('status')))
-            for shipment_id in shipment_ids:
-                if shipment_states[shipment_id] != 'canceled':
-                    self._inpost_send_request('DELETE', '/v1/shipments/%s' % shipment_id, company)
-            picking.write({'inpost_shipment_ref': False, 'inpost_shipment_status': False,
-                           'inpost_dispatch_order_ref': False})
-            picking.message_post(body=_("InPost shipment(s) %s cancelled.", ", ".join(shipment_ids)))
-        return True
+        raise UserError(_("The InPost Global API cannot cancel shipments. Cancel it in the InPost Merchant Portal."))
 
-    def inpost_create_dispatch_order(self, pickings):
-        """ Order an InPost courier to collect the shipments of the pickings (same warehouse) """
-        company = self._inpost_get_company(pickings[:1].company_id)
-        warehouse_partner = pickings[:1].picking_type_id.warehouse_id.partner_id or company.partner_id
-        self._inpost_check_partner(warehouse_partner, _("warehouse address"), is_sender=True)
-        street, building_number = self._inpost_split_street(warehouse_partner)
-        payload = {
-            'shipments': [shipment_id for picking in pickings for shipment_id in picking._inpost_get_shipment_ids()],
-            'name': warehouse_partner.name,
-            'phone': self._inpost_format_phone(warehouse_partner.phone),
-            'comment': ", ".join(pickings.mapped('name'))[:100],
-            'address': {
-                'street': street,
-                'building_number': building_number,
-                'city': warehouse_partner.city or '',
-                'post_code': self._inpost_format_zip(warehouse_partner.zip, warehouse_partner.country_id.code),
-                'country_code': warehouse_partner.country_id.code or '',
-            },
+    # ------------------------------------------------------------------
+    # Request
+    # ------------------------------------------------------------------
+
+    def _inpost_send_request(self, method, path, company, data=None, params=None, headers=None):
+        """ Send a request with the token stored on the company and return the answer of InPost """
+        company = company.sudo()
+        expiry = company.inpost_access_token_expiry
+        if not company.inpost_access_token or not expiry or expiry <= fields.Datetime.now():
+            company._inpost_generate_token()
+        url = (company.inpost_api_url or '').strip().rstrip('/') + path
+        request_headers = {
+            'Authorization': 'Bearer %s' % (company.inpost_access_token or ''),
+            'Accept': 'application/json',
+            'Accept-Language': 'en-GB',
         }
-        if warehouse_partner.email:
-            payload['email'] = warehouse_partner.email
-        response = self._inpost_send_request(
-            'POST', '/v1/organizations/%s/dispatch_orders' % company.inpost_organization_id.strip(), company,
-            payload)
-        reference = str(response.get('id') or '')
-        pickings.write({'inpost_dispatch_order_ref': reference})
-        for picking in pickings:
-            picking.message_post(body=_("InPost dispatch order %(reference)s created: an InPost courier will collect "
-                                        "the parcels (status: %(status)s).", reference=reference,
-                                        status=response.get('status') or _("unknown")))
-        return True
+        request_headers.update(headers or {})
+        self.log_xml("%s %s\n%s" % (method, url, json.dumps(data or params or {})), 'inpost_request')
+        try:
+            result = company._inpost_request(method, url, json=data, params=params, headers=request_headers)
+        except UserError as error:
+            self.log_xml("%s %s\n%s" % (method, url, error), 'inpost_response')
+            raise
+        if not path.endswith('/label'):
+            self.log_xml("%s %s\n%s" % (method, url, json.dumps(result)), 'inpost_response')
+        return result
+
+    # ------------------------------------------------------------------
+    # Data of the shipment
+    # ------------------------------------------------------------------
+
+    def _inpost_get_route(self, picking):
+        """ Countries, point, currencies and customs rule of the delivery order """
+        sender = picking.picking_type_id.warehouse_id.partner_id or picking.company_id.partner_id
+        # The address of a pickup point is a child of the real customer: use the customer
+        receiver = picking.partner_id
+        while receiver.is_pickup_location and receiver.parent_id:
+            receiver = receiver.parent_id
+        origin = sender.country_id.code or ''
+        destination, zip_code, point = receiver.country_id.code or '', receiver.zip, ''
+        order = picking.sale_id.sudo()
+        location = order.pickup_location_data if order.carrier_id.delivery_type == 'inpost' else False
+        if self.inpost_service in ('door_to_locker', 'locker_to_locker') and location and location.get('id'):
+            # The Location API returns IT_ITMIL23621, the Shipping API expects the country IT and the point ITMIL23621
+            country, separator, code = location['id'].partition('_')
+            destination, point = (country, code) if separator else (destination, country)
+            zip_code = location.get('zip_code') or zip_code
+        from_northern_ireland = origin == 'GB' and (sender.zip or '').strip().upper().startswith('BT')
+        to_northern_ireland = destination == 'GB' and (zip_code or '').strip().upper().startswith('BT')
+
+        # Customs rules of InPost: 1 = Northern Ireland, 2 = Channel Islands, 3 = all other customs borders
+        eu_countries = self.env.ref('base.europe').country_ids.mapped('code')
+        customs_type = '3'
+        if origin in ('GB', 'IM') and destination in ('GB', 'IM'):
+            customs_type = '1' if to_northern_ireland and not from_northern_ireland else False
+        elif origin in ('GB', 'IM') and destination in ('GG', 'JE'):
+            customs_type = '2'
+        elif (not origin or not destination or origin == destination
+              or (origin in eu_countries and destination in eu_countries)):
+            customs_type = False
+        return {
+            'sender': sender,
+            'receiver': receiver,
+            'origin': origin,
+            'destination': destination,
+            'point': point,
+            'from_northern_ireland': from_northern_ireland,
+            'customs_type': customs_type,
+            # Cash on delivery and insurance: PLN inside Poland, else EUR. Customs: currency of the origin country
+            'currency': 'PLN' if origin == destination == 'PL' else 'EUR',
+            'customs_currency': 'GBP' if origin in INPOST_UK_COUNTRIES else 'PLN' if origin == 'PL' else 'EUR',
+        }
+
+    def _inpost_prepare_party(self, partner):
+        """ Name, email and phone of the sender or the receiver """
+        # A phone number without country code is completed by InPost with the country of the shipment
+        country = partner.country_id
+        phone = re.sub(r'[^\d+]', '', partner.phone or '')
+        if phone.startswith('00'):
+            phone = '+' + phone[2:]
+        elif len(phone) == 9 and country.code in ('PL', False):
+            phone = '+48' + phone
+        elif country.phone_code and phone.startswith(str(country.phone_code)) and len(phone) > 10:
+            phone = '+' + phone
+
+        names = (partner.name or '').split()
+        values = {}
+        company_name = partner.name if partner.is_company else partner.commercial_company_name
+        if company_name:
+            values['companyName'] = company_name[:INPOST_MAX_LENGTH]
+        values.update({
+            'firstName': " ".join(names[:-1] or names)[:INPOST_MAX_LENGTH],
+            'lastName': " ".join(names[-1:])[:INPOST_MAX_LENGTH],
+            'email': partner.email or '',
+            'phone': phone,
+        })
+        return values
+
+    def _inpost_prepare_address(self, partner):
+        """ InPost needs the house number apart from the street: 'Viale Cassala 30' -> Viale Cassala, 30 """
+        street = re.sub(r'^(ul|al)\.\s*', '', (partner.street or '').strip(), flags=re.IGNORECASE)
+        street2 = (partner.street2 or '').strip()
+        number = (re.search(r'\s(\d{1,5}\s?[a-zA-Z]?(?:\s?[-/]\s?(?:\d{1,5}\s?[a-zA-Z]?|[a-zA-Z]))?)\s*$', street)
+                  or re.search(r'^(\d{1,5}\s?[a-zA-Z]?)\s', street))
+        values = {'countryCode': partner.country_id.code or ''}
+        if number:
+            values['street'] = (street[:number.start(1)] + street[number.end(1):]).strip(" ,")[:INPOST_MAX_LENGTH]
+            values['houseNumber'] = number.group(1).replace(" ", "")
+            if street2:
+                values['flatNumber'] = street2[:INPOST_MAX_LENGTH]
+        else:
+            values['street'] = street[:INPOST_MAX_LENGTH]
+            if street2:
+                values['houseNumber'] = street2[:INPOST_MAX_LENGTH]
+        values['city'] = (partner.city or '')[:INPOST_MAX_LENGTH]
+        zip_code = (partner.zip or '').strip()
+        digits = re.sub(r'\D', '', zip_code)
+        if partner.country_id.code == 'PL' and len(digits) == 5:
+            zip_code = "%s-%s" % (digits[:2], digits[2:])  # Polish post codes are sent as 30-727
+        values['postalCode'] = zip_code
+        return values
+
+    def _inpost_convert_weight_to_kg(self, weight):
+        weight_uom = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
+        return weight_uom._compute_quantity(weight, self.env.ref('uom.product_uom_kgm'), round=False)
+
+    # ------------------------------------------------------------------
+    # Amounts of the delivery order: cash on delivery, insurance and declared value
+    # ------------------------------------------------------------------
+
+    def _inpost_get_move_lines(self, picking, package=False):
+        """ Shipped products of the delivery order, or of one package ('Bulk Content' = products without package) """
+        lines = picking.move_line_ids.filtered(lambda line: line.quantity > 0 and line.product_id.type == 'consu')
+        if package:
+            lines = lines.filtered(lambda line: (line.result_package_id.name or 'Bulk Content') == package.name)
+        return lines
+
+    def _inpost_convert_amount(self, amount, currency, to_currency, company):
+        """ Convert to a currency of InPost. Without a rate Odoo would convert 1:1 and send a wrong amount """
+        if currency == to_currency:
+            return to_currency.round(amount)
+        for used_currency in currency | to_currency:
+            if not used_currency.active or (used_currency != company.currency_id and not used_currency.rate_ids):
+                raise UserError(_("InPost needs the amount in %(to)s. Activate the currency %(currency)s and set its "
+                                  "rate in Accounting > Configuration > Currencies.",
+                                  to=to_currency.name, currency=used_currency.name))
+        return currency._convert(amount, to_currency, company, fields.Date.context_today(self))
+
+    def _inpost_get_goods_value(self, move_lines, to_currency, tax_included=True):
+        """ Sales value of the shipped quantities only, so that every backorder gets its own value """
+        total = 0.0
+        for line in move_lines:
+            product = line.product_id
+            sale_line = line.move_id.sale_line_id.sudo()
+            price = sale_line.price_total if tax_included else sale_line.price_subtotal
+            if not sale_line:
+                value = product.lst_price * line.quantity_product_uom
+            elif sale_line.product_id == product:
+                ordered = sale_line.product_uom_id._compute_quantity(sale_line.product_uom_qty, product.uom_id)
+                value = price * line.quantity_product_uom / ordered if ordered else 0.0
+            else:
+                # Kit: its price is shared equally between the components
+                moves = sale_line.move_ids.filtered(
+                    lambda move: move.state != 'cancel' and move.location_dest_usage == 'customer')
+                demand = sum(moves.filtered(lambda move: move.product_id == product).mapped('product_qty'))
+                value = price * line.quantity_product_uom / demand / len(moves.product_id) if demand else 0.0
+            currency = sale_line.currency_id or product.currency_id
+            if currency != to_currency:
+                value = self._inpost_convert_amount(value, currency, to_currency, line.company_id)
+            total += value
+        return to_currency.round(total)
+
+    def _inpost_set_picking_amounts(self, picking):
+        """ Fill the empty amounts of the delivery order: an amount entered manually is kept """
+        move_lines = self._inpost_get_move_lines(picking)
+        order = picking.sale_id.sudo()
+        if self.inpost_cash_on_delivery and not picking.inpost_cod_amount and order:
+            amount = self._inpost_get_goods_value(move_lines, order.currency_id)
+            other_deliveries = order.picking_ids.filtered(
+                lambda p: p != picking and p.state != 'cancel' and p.inpost_cod_amount)
+            if not other_deliveries:
+                # Delivery costs and other charges of the order are collected with the first delivery
+                amount += order.amount_total - sum(order.order_line.filtered('move_ids').mapped('price_total'))
+            picking.inpost_cod_amount = self._inpost_convert_amount(
+                amount, order.currency_id, picking.inpost_currency_id, picking.company_id)
+        if self.inpost_insurance and not picking.inpost_insurance_amount:
+            picking.inpost_insurance_amount = self._inpost_get_goods_value(move_lines, picking.inpost_currency_id)
+        if (self.inpost_cash_on_delivery and picking.inpost_cod_amount <= 0) \
+                or (self.inpost_insurance and picking.inpost_insurance_amount <= 0):
+            raise UserError(_("Cash on delivery and insurance need an amount. Enter it on the 'InPost' tab of "
+                              "%(picking)s, or disable them on the delivery method %(carrier)s.",
+                              picking=picking.name, carrier=self.name))
+
+    def _inpost_prepare_customs(self, picking, packages, parcels, shipment_count):
+        """ Return the customs data of the shipment and add the products to its parcels. Nothing is sent when no
+            customs border is crossed """
+        if not picking.inpost_customs_type:
+            return {}
+        company = picking.company_id
+        currency = picking.inpost_customs_currency_id
+        eori_number = (company.inpost_eori_number or '').replace(' ', '')
+
+        # Declared value and commercial invoice: filled when empty
+        move_lines = self._inpost_get_move_lines(picking)
+        goods_value = self._inpost_get_goods_value(move_lines, currency, tax_included=False)
+        invoice = picking.sale_id.sudo().invoice_ids.filtered(
+            lambda move: move.state == 'posted' and move.move_type == 'out_invoice').sorted('id')[-1:]
+        if not picking.inpost_declared_value:
+            picking.inpost_declared_value = goods_value
+        if not picking.inpost_invoice_number:
+            picking.inpost_invoice_number = invoice.name or picking.name
+        if not picking.inpost_invoice_date:
+            picking.inpost_invoice_date = invoice.invoice_date or fields.Date.context_today(self)
+
+        for package, parcel in zip(packages, parcels):
+            contents = []
+            package_lines = self._inpost_get_move_lines(picking, package)
+            for product in package_lines.product_id:
+                hs_code = re.sub(r'\D', '', product.hs_code or '')
+                lines = package_lines.filtered(lambda line: line.product_id == product)
+                shipped = sum(lines.mapped('quantity_product_uom'))
+                quantity = max(1, round(shipped))  # InPost accepts whole quantities only
+                if goods_value:
+                    # A manual declared value is spread over the products
+                    value = (self._inpost_get_goods_value(lines, currency, tax_included=False)
+                             * picking.inpost_declared_value / goods_value)
+                else:
+                    value = (picking.inpost_declared_value * shipped
+                             / sum(move_lines.mapped('quantity_product_uom')))
+                item = {'hsCode': hs_code} if hs_code else {}
+                item['description'] = product.name[:INPOST_MAX_LENGTH]
+                if product.country_of_origin:
+                    item['productOriginCountryCode'] = product.country_of_origin.code
+                item['quantity'] = quantity
+                if product.weight:
+                    weight = self._inpost_convert_weight_to_kg(product.weight * shipped) / quantity
+                    item['unitWeight'] = {'amount': max(1, round(weight * 1000)), 'unit': 'G'}
+                item['unitValue'] = {'amount': round(value / quantity, 2), 'currency': currency.name}
+                contents.append(item)
+            parcel['customsClearance'] = {
+                'value': round(sum(item['quantity'] * item['unitValue']['amount'] for item in contents), 2),
+                'currency': currency.name,
+                'contentsDescription': ", ".join(item['description'] for item in contents)[:INPOST_MAX_LENGTH],
+                'contents': contents,
+            }
+
+        shipping_cost = self._inpost_convert_amount(self.fixed_price, self.product_id.currency_id, currency, company)
+        customs = {'incoterm': 'DDU'}  # the only incoterm of InPost
+        if eori_number:
+            customs['eoriNumber'] = eori_number
+        customs.update({
+            'invoice': {'number': picking.inpost_invoice_number,
+                        'issueDate': fields.Date.to_string(picking.inpost_invoice_date)},
+            'exportReason': self.inpost_export_reason,
+            'shippingCost': {'amount': round(shipping_cost / shipment_count, 2), 'currency': currency.name},
+        })
+        return customs
+
+    # ------------------------------------------------------------------
+    # Labels
+    # ------------------------------------------------------------------
+
+    def _inpost_attach_labels(self, picking, tracking_numbers, company):
+        """ Attach the labels to the delivery order; a missing label must not block the shipment """
+        label_format = self.inpost_label_format or 'application/pdf+json;format=A6'
+        extension = 'zpl' if 'zpl' in label_format else 'epl' if 'epl' in label_format else 'pdf'
+        labels = []
+        for number in tracking_numbers:
+            try:
+                result = self._inpost_send_request(
+                    'GET', '/shipping/v2/organizations/%s/shipments/%s/label' % (
+                        (company.inpost_organization_id or '').strip(), number),
+                    company, headers={'Accept': label_format})
+                label = result.get('label')
+                content = base64.b64decode((label.get('content') if isinstance(label, dict) else label) or '')
+                if not content:
+                    raise UserError(_("InPost returned no label."))
+                labels.append(("%s-%s.%s" % (self._get_delivery_label_prefix(), number, extension), content))
+            except (UserError, ValueError) as error:
+                picking.message_post(body=plaintext2html(_(
+                    "The InPost label of %(number)s could not be downloaded. Use 'Get InPost Label' to try again."
+                    "\n%(error)s", number=number, error=error)))
+        if labels:
+            picking.message_post(body=_("InPost shipping label(s) attached."), attachments=labels)
+
+    # ------------------------------------------------------------------
+    # InPost points (parcel lockers and shops)
+    # ------------------------------------------------------------------
+
+    def _inpost_get_close_locations(self, partner_address, **kwargs):
+        """ The nearest InPost points (at most 50) within 50 km of the post code of the partner. Called by
+            Odoo at the website checkout and by the button Search InPost Points of the sales order """
+        company = self.company_id or self.env.company
+        zip_code = self._inpost_prepare_address(partner_address)['postalCode']
+        if not zip_code:
+            raise UserError(_("Enter the ZIP code of the delivery address to search InPost points."))
+        result = self._inpost_send_request('GET', '/location/v1/points/search-by-location', company, params={
+            'relativePostCode': zip_code,
+            'address.country': partner_address.country_id.code or None,
+            'type': self.inpost_pickup_type or 'APM,PUDO',  # APM = parcel lockers, PUDO = parcel points
+            'capabilities': 'PARCEL_COLLECT',
+            'maxDistance': 50000,
+            'limit': 50,  # InPost returns 25 points without it and accepts 500 at most
+        })
+        points = [point for point in result.get('items') or [] if isinstance(point, dict) and point.get('id')]
+
+        locations = []
+        for point in points:
+            description = point.get('description') or ''
+            address = point.get('address') or {}
+            coordinates = point.get('coordinates') or {}
+            # Opening hours in the format of the point popup of Odoo: {'0': ['08:00 - 20:00'], ...}, 0 = Monday
+            customer_hours = (point.get('operatingHours') or {}).get('customer') or {}
+            hours = {}
+            if point.get('location247'):
+                hours = {str(day): ['00:00 - 24:00'] for day in range(7)}
+            elif any(customer_hours.values()):
+                hours = {str(index): ["%s - %s" % ((period.get('start') or '')[:5], (period.get('end') or '')[:5])
+                                      for period in customer_hours.get(day) or []]
+                         for index, day in enumerate(INPOST_WEEK_DAYS)}
+            locations.append({
+                'id': point['id'],
+                'name': point.get('displayName') or point['id'],
+                'street': " ".join(filter(None, [address.get('street'), address.get('buildingNumber')])),
+                'city': address.get('city') or '',
+                'zip_code': address.get('postalCode') or '',
+                'country_code': point['id'][:2],
+                'latitude': str(coordinates.get('latitude') or ''),
+                'longitude': str(coordinates.get('longitude') or ''),
+                'opening_hours': hours,
+                'additional_data': {
+                    'location_description': (description.get('content') or '' if isinstance(description, dict)
+                                             else description),
+                    'distance': round((point.get('distance') or 0) / 1000.0, 2),
+                    'opening_hours': '24/7' if point.get('location247') else ", ".join(
+                        "%s %s" % (day.capitalize(), " / ".join(hours[str(index)]))
+                        for index, day in enumerate(INPOST_WEEK_DAYS) if hours.get(str(index))),
+                },
+            })
+        return locations

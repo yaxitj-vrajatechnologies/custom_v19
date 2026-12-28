@@ -28,7 +28,11 @@ class DeliveryCarrier(models.Model):
 
     delivery_type = fields.Selection(selection_add=[("tnt_fr", "TNT France")], ondelete={'tnt_fr': 'set default'})
     package_id = fields.Many2one('stock.package.type', string="package", help="please select package type")
-    pickup_request = fields.Boolean(string='Pickup Request')
+    pickup_request = fields.Boolean(
+        string='Pickup Request',
+        help="Asks TNT to collect the parcels at the warehouse (email and phone of the warehouse address are "
+             "sent to TNT). TNT returns a Pickup Number, which is needed to cancel a shipment. "
+             "Leave it disabled if you already have a regular TNT pickup or drop the parcels at a TNT depot.")
 
     tnt_fr_validate_address = fields.Boolean(
         string="Validate Address",
@@ -208,7 +212,7 @@ class DeliveryCarrier(models.Model):
                 response_data = requests.request(method="POST", url=url, headers=headers,
                                                  data=request_data)
                 if response_data.status_code in [200, 201]:
-                    api = Response(response_data.text)
+                    api = Response(response_data.content)
                     response_data = api.dict()
                     _logger.info("Json Response Of Shipping Request%s" % response_data)
                     common_response = response_data.get('Envelope').get('Body').get('expeditionCreationResponse').get(

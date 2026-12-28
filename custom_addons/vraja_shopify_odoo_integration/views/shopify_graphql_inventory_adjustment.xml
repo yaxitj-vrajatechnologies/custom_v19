@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="view_graphql_inventory_adjustment_list" model="ir.ui.view">
+    <field name="name">shopify.graphql.inventory.adjustment.list</field>
+    <field name="model">shopify.graphql.inventory.adjustment</field>
+    <field name="arch" type="xml">
+      <list create="false" edit="false" delete="false">
+        <field name="instance_id"/>
+        <field name="mapping_id"/>
+        <field name="product_id"/>
+        <field name="inventory_ref"/>
+        <field name="previous_qty"/>
+        <field name="remote_qty"/>
+        <field name="difference_qty"/>
+        <field name="state" widget="badge"/>
+        <field name="error"/>
+      </list>
+    </field>
+  </record>
+<record id="view_graphql_inventory_adjustment_form" model="ir.ui.view">
+    <field name="name">shopify.graphql.inventory.adjustment.form</field>
+    <field name="model">shopify.graphql.inventory.adjustment</field>
+    <field name="arch" type="xml">
+      <form create="false" edit="false" delete="false">
+        <header><button name="action_queue_retry" type="object" string="Retry" invisible="state != 'review'"/>
+          <button name="action_apply" type="object" string="Apply Stock Count" invisible="state != 'draft'"/>
+          <button name="action_review_quants" type="object" string="Review Physical Counts" invisible="not product_id or not location_id" groups="stock.group_stock_manager"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="instance_id" readonly="1"/>
+            <field name="mapping_id" readonly="1"/>
+            <field name="location_id" readonly="1"/>
+            <field name="product_id" readonly="1"/>
+            <field name="inventory_ref" readonly="1"/>
+            <field name="previous_qty" readonly="1"/>
+            <field name="remote_qty" readonly="1"/>
+            <field name="difference_qty" readonly="1"/>
+            <field name="available_qty" readonly="1"/>
+            <field name="error" readonly="1"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+<record id="action_graphql_inventory_adjustment" model="ir.actions.act_window">
+    <field name="name">Inventory Adjustments</field>
+    <field name="res_model">shopify.graphql.inventory.adjustment</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

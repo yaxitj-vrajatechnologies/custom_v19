@@ -1,0 +1,31 @@
+<odoo noupdate="1">
+<record id="alert_operation_authorization" model="shopify.alert.operation"><field name="code">authorization</field><field name="name">Authorization</field></record>
+<record id="alert_operation_product_import" model="shopify.alert.operation"><field name="code">product_import</field><field name="name">Product import</field></record>
+<record id="alert_operation_product_export" model="shopify.alert.operation"><field name="code">product_export</field><field name="name">Product export</field></record>
+<record id="alert_operation_product_update" model="shopify.alert.operation"><field name="code">product_update</field><field name="name">Product update</field></record>
+<record id="alert_operation_customer_import" model="shopify.alert.operation"><field name="code">customer_import</field><field name="name">Customer import</field></record>
+<record id="alert_operation_order_import" model="shopify.alert.operation"><field name="code">order_import</field><field name="name">Unshipped order import</field></record>
+<record id="alert_operation_shipped_import" model="shopify.alert.operation"><field name="code">shipped_import</field><field name="name">Shipped order import</field></record>
+<record id="alert_operation_cancel" model="shopify.alert.operation"><field name="code">cancel</field><field name="name">Cancelled order import</field></record>
+<record id="alert_operation_inventory_export" model="shopify.alert.operation"><field name="code">inventory_export</field><field name="name">Inventory export</field></record>
+<record id="alert_operation_inventory_import" model="shopify.alert.operation"><field name="code">inventory_import</field><field name="name">Inventory import</field></record>
+<record id="alert_operation_fulfillment" model="shopify.alert.operation"><field name="code">fulfillment</field><field name="name">Fulfillment export</field></record>
+<record id="alert_operation_tracking" model="shopify.alert.operation"><field name="code">tracking</field><field name="name">Tracking update</field></record>
+<record id="alert_operation_invoice" model="shopify.alert.operation"><field name="code">invoice</field><field name="name">Invoice creation</field></record>
+<record id="alert_operation_invoice_post" model="shopify.alert.operation"><field name="code">invoice_post</field><field name="name">Invoice posting</field></record>
+<record id="alert_operation_payment" model="shopify.alert.operation"><field name="code">payment</field><field name="name">Payment registration</field></record>
+<record id="alert_operation_reconcile" model="shopify.alert.operation"><field name="code">reconcile</field><field name="name">Payment reconciliation</field></record>
+<record id="alert_operation_refund" model="shopify.alert.operation"><field name="code">refund</field><field name="name">Refund processing</field></record>
+<record id="alert_operation_return" model="shopify.alert.operation"><field name="code">return</field><field name="name">Return processing</field></record>
+<record id="alert_operation_gateway" model="shopify.alert.operation"><field name="code">gateway</field><field name="name">Payment gateway import</field></record>
+<record id="alert_operation_risk" model="shopify.alert.operation"><field name="code">risk</field><field name="name">Order risk</field></record>
+<record id="alert_operation_scheduled" model="shopify.alert.operation"><field name="code">scheduled</field><field name="name">Scheduled action</field></record>
+<record id="alert_operation_other" model="shopify.alert.operation"><field name="code">other</field><field name="name">Other operation</field></record>
+<record id="alert_operation_payout_import" model="shopify.alert.operation"><field name="code">payout_import</field><field name="name">Payout import</field></record>
+<record id="alert_operation_settlement_import" model="shopify.alert.operation"><field name="code">settlement_import</field><field name="name">Settlement import</field></record>
+<record id="alert_operation_dispute_import" model="shopify.alert.operation"><field name="code">dispute_import</field><field name="name">Dispute import</field></record>
+<record id="alert_operation_settlement_post" model="shopify.alert.operation"><field name="code">settlement_post</field><field name="name">Settlement accounting</field></record>
+<record id="alert_operation_settlement_clear" model="shopify.alert.operation"><field name="code">settlement_clear</field><field name="name">Settlement clearing</field></record>
+<record id="alert_operation_settlement_bank" model="shopify.alert.operation"><field name="code">settlement_bank</field><field name="name">Bank payout match</field></record>
+<record id="alert_operation_bundle_import" model="shopify.alert.operation"><field name="code">bundle_import</field><field name="name">Bundle import</field></record>
+</odoo>

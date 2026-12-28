@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data noupdate="1"><record id="export_inventory_from_odoo_to_shopify" model="ir.cron">
+            <field name="name">Shopify: Export Inventory/Stock from Odoo to Shopify</field>
+            <field name="model_id" ref="model_inventory_data_queue"/>
+            <field name="state">code</field>
+            <field name="code">model.with_context(from_cron=True).export_inventory_from_odoo_to_shopify()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+<record id="order_cron_process_shopify_order_queue" model="ir.cron">
+            <field name="name">Shopify: Process Orders Queue</field>
+            <field name="model_id" ref="model_order_data_queue"/>
+            <field name="state">code</field>
+            <field name="code">model.process_shopify_order_queue_using_cron()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+        </record>
+<record id="product_cron_process_shopify_product_queue" model="ir.cron">
+            <field name="name">Shopify: Process Product Queue</field>
+            <field name="model_id" ref="model_product_data_queue"/>
+            <field name="state">code</field>
+            <field name="code">model.process_shopify_product_queue_using_cron()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+        </record>
+<record id="shopify_unlink_old_record_cron" model="ir.cron">
+            <field name="name">Shopify: Delete log records older than 30 days</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">months</field>
+            <field name="model_id" ref="model_shopify_instance_integration"/>
+            <field name="code">model.shopify_unlink_old_records_cron()</field>
+            <field name="active" eval="True"/>
+            <field name="state">code</field>
+        </record>
+<record id="cron_graphql_catalog" model="ir.cron">
+        <field name="name">Shopify: Fetch GraphQL Products and Customers</field>
+        <field name="model_id" ref="model_shopify_instance_integration"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_graphql_imports()</field>
+        <field name="interval_number">30</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="False"/>
+    </record>
+<record id="cron_graphql_customers" model="ir.cron">
+        <field name="name">Shopify: Process GraphQL Customer Queues</field>
+        <field name="model_id" ref="model_customer_data_queue"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_graphql_customer_queue()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="False"/>
+    </record>
+<record id="cron_graphql_outbound" model="ir.cron">
+        <field name="name">Shopify: Process GraphQL Outbound Jobs</field>
+        <field name="model_id" ref="model_shopify_graphql_outbound_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="False"/>
+    </record>
+<record id="cron_graphql_accounting" model="ir.cron">
+        <field name="name">Shopify: Resume Deferred GraphQL Invoicing</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_graphql_accounting()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="False"/>
+    </record>
+<record id="cron_graphql_phase3_discover" model="ir.cron">
+    <field name="name">Shopify: Phase 3 Discover</field>
+    <field name="state">code</field>
+    <field name="code">model._cron_discover()</field>
+    <field name="interval_number">30</field>
+    <field name="interval_type">minutes</field>
+    <field name="model_id" ref="model_shopify_graphql_inbound_job"/>
+    <field name="active" eval="False"/>
+  </record>
+<record id="cron_graphql_phase3_process" model="ir.cron">
+    <field name="name">Shopify: Phase 3 Process</field>
+    <field name="state">code</field>
+    <field name="code">model._cron_process()</field>
+    <field name="interval_number">5</field>
+    <field name="interval_type">minutes</field>
+    <field name="model_id" ref="model_shopify_graphql_inbound_job"/>
+    <field name="active" eval="False"/>
+  </record>
+<record id="cron_shopify_failure_alert" model="ir.cron">
+<field name="name">Shopify: Deliver failure alerts</field><field name="model_id" ref="model_shopify_failure_alert"/><field name="state">code</field><field name="code">model._cron_deliver()</field><field name="interval_number">1</field><field name="interval_type">minutes</field><field name="active" eval="True"/>
+</record><record id="cron_shopify_business_retry" model="ir.cron"><field name="name">Shopify: Business retry scheduler</field><field name="model_id" ref="model_shopify_retry_record"/><field name="state">code</field><field name="code">model._cron_retry()</field><field name="user_id" ref="base.user_root"/><field name="interval_number">1</field><field name="interval_type">minutes</field><field name="active" eval="True"/></record>
+<record id="cron_shopify_outbound_dispatch" model="ir.cron"><field name="name">Shopify: Dispatch requested outbound jobs</field><field name="model_id" ref="model_shopify_graphql_outbound_job"/><field name="state">code</field><field name="code">model._cron_dispatch_claimed()</field><field name="user_id" ref="base.user_root"/><field name="interval_number">1</field><field name="interval_type">minutes</field><field name="active" eval="True"/></record><record id="cron_shopify_settlement_bundle" model="ir.cron"><field name="name">Shopify: Settlement and bundle jobs</field><field name="model_id" ref="model_shopify_settlement_job"/><field name="state">code</field><field name="code">model._cron_process()</field><field name="user_id" ref="base.user_root"/><field name="interval_number">5</field><field name="interval_type">minutes</field><field name="active" eval="True"/></record></data>
+</odoo>

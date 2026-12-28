@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="view_graphql_outbound_job_list" model="ir.ui.view">
+        <field name="name">shopify.graphql.outbound.job.list</field>
+        <field name="model">shopify.graphql.outbound.job</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="instance_id"/>
+                <field name="operation"/>
+                <field name="listing_id"/>
+                <field name="picking_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-danger="state in ['failed','review']"/>
+                <field name="attempts"/>
+                <field name="error"/>
+            </list>
+        </field>
+    </record>
+<record id="view_graphql_outbound_job_form" model="ir.ui.view">
+        <field name="name">shopify.graphql.outbound.job.form</field>
+        <field name="model">shopify.graphql.outbound.job</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_process" type="object" string="Process" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_retry" type="object" string="Retry" invisible="state != 'failed'"/>
+                    <button name="action_reconciled_retry" type="object" string="Retry after reconciliation" invisible="state != 'review'" confirm="Verify the remote fulfillment first. Retry only if the previous shipment was not created in Shopify."/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="instance_id" readonly="1"/>
+                        <field name="operation" readonly="1"/>
+                        <field name="listing_id" readonly="1"/>
+                        <field name="picking_id" readonly="1"/>
+                        <field name="set_price" readonly="1"/>
+                        <field name="set_images" readonly="1"/>
+                        <field name="publish" readonly="1"/>
+                        <field name="attempts" readonly="1"/>
+                        <field name="error" readonly="1"/>
+                        <field name="log_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+<record id="action_graphql_outbound_jobs" model="ir.actions.act_window">
+        <field name="name">GraphQL Outbound Jobs</field>
+        <field name="res_model">shopify.graphql.outbound.job</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

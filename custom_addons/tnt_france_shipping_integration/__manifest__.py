@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 {
-
     # App information
     'name': 'TNT France Odoo Shipping Integration',
     'category': 'Website',

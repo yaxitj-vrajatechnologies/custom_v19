@@ -8,13 +8,14 @@
                 <xpath expr="//header" position="inside">
                     <button type="object" name="action_tnt_fr_validate_address"
                             string="Validate Address" class="btn-secondary"
-                            invisible="delivery_type != 'tnt_fr'"
+                            invisible="delivery_type != 'tnt_fr' or not tnt_fr_carrier_validate_address"
                             help="Checks the zip code and city of the sender and of the recipient with the TNT cities guide."/>
                 </xpath>
                 <xpath expr="//field[@name='origin']" position="after">
                     <field name="tnt_fr_currency_id" invisible="1"/>
                     <field name="tnt_fr_carrier_cod" invisible="1"/>
                     <field name="tnt_fr_carrier_insurance" invisible="1"/>
+                    <field name="tnt_fr_carrier_validate_address" invisible="1"/>
                     <field name="tnt_fr_carrier_dangerous_goods" invisible="1"/>
                     <field name="tnt_fr_cod_amount" readonly="carrier_tracking_ref"
                            invisible="delivery_type != 'tnt_fr' or not tnt_fr_carrier_cod"/>
@@ -25,7 +26,7 @@
                     <field name="tnt_fr_pickup_point_id" invisible="not tnt_fr_pickup_point_id"/>
                 </xpath>
                 <xpath expr="//notebook" position='inside'>
-                    <page string="TNT Services">
+                    <page string="TNT Services" invisible="delivery_type != 'tnt_fr'">
                         <separator string="Select Delivery Service"/>
                         <group>
                             <field name="tnt_shipping_service_id" readonly="1"/>

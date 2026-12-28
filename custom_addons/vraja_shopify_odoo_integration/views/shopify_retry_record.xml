@@ -1,0 +1,42 @@
+<odoo>
+    <record id="view_shopify_retry_record_list" model="ir.ui.view">
+        <field name="name">shopify.retry.record.list</field>
+        <field name="model">shopify.retry.record</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="instance_id"/><field name="operation"/><field name="reference"/>
+                <field name="state" widget="badge"/><field name="category"/><field name="automatic_count"/>
+                <field name="max_attempts"/><field name="next_retry"/><field name="last_attempt"/>
+                <field name="verification_required" optional="show"/><field name="company_id" optional="hide"/>
+                <button name="action_queue" type="object" string="Retry" invisible="state in ('queued','processing','recovered','exhausted')"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_shopify_retry_record_form" model="ir.ui.view">
+        <field name="name">shopify.retry.record.form</field><field name="model">shopify.retry.record</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0"><header>
+                <button name="action_queue" type="object" string="Queue retry" class="oe_highlight" invisible="state in ('queued','processing','recovered','exhausted')"/>
+                <button name="action_cancel" type="object" string="Cancel retry" invisible="state in ('cancelled','processing','recovered')"/>
+                <button name="action_new_cycle" type="object" string="Reset retry budget" groups="base.group_system" invisible="state not in ('exhausted','manual','cancelled','verification')"/>
+                <button name="action_resume_verified_product" type="object" string="Resume verified product" groups="base.group_system" invisible="state != 'manual' or not verification_required or target_model != 'shopify.graphql.outbound.job' or operation not in ('product_export', 'product_update')"/><field name="state" widget="statusbar"/>
+            </header><sheet>
+                <group><group><field name="instance_id"/><field name="company_id"/><field name="operation"/><field name="reference"/><field name="target_model"/><field name="target_id"/><field name="log_id"/><field name="resume_step"/></group>
+                <group><field name="category"/><field name="automatic_count"/><field name="manual_count"/><field name="max_attempts"/><field name="cycle"/><field name="first_failure"/><field name="last_attempt"/><field name="next_retry"/><field name="recovered_at"/><field name="requested_by"/><field name="requested_at"/></group></group>
+                <group><field name="error"/><field name="verification_required"/><field name="verification_status"/></group>
+                <notebook><page string="Attempt history"><field name="attempt_ids" readonly="1"><list create="0" edit="0" delete="0"><field name="timestamp"/><field name="event"/><field name="user_id"/><field name="cycle"/><field name="automatic_count"/><field name="detail"/></list></field></page></notebook>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="view_shopify_retry_record_search" model="ir.ui.view">
+        <field name="name">shopify.retry.record.search</field><field name="model">shopify.retry.record</field>
+        <field name="arch" type="xml"><search><field name="instance_id"/><field name="operation"/><field name="reference"/><field name="state"/><filter name="pending" string="Unresolved" domain="[('state','!=','recovered')]"/><filter name="exhausted" string="Exhausted" domain="[('state','=','exhausted')]"/><group><filter name="by_instance" string="Instance" context="{'group_by':'instance_id'}"/><filter name="by_operation" string="Operation" context="{'group_by':'operation'}"/></group></search></field>
+    </record>
+    <record id="action_shopify_retry_record" model="ir.actions.act_window"><field name="name">Business Retries</field><field name="res_model">shopify.retry.record</field><field name="view_mode">list,form</field><field name="search_view_id" ref="view_shopify_retry_record_search"/></record>
+    <record id="action_shopify_retry_selected" model="ir.actions.server"><field name="name">Queue selected retries</field><field name="model_id" ref="model_shopify_retry_record"/><field name="binding_model_id" ref="model_shopify_retry_record"/><field name="binding_view_types">list</field><field name="state">code</field><field name="code">action = records.action_queue()</field></record>
+    <record id="action_retry_selected_product_data_queue_line" model="ir.actions.server"><field name="name">Queue selected Shopify failures</field><field name="model_id" ref="model_product_data_queue_line"/><field name="binding_model_id" ref="model_product_data_queue_line"/><field name="binding_view_types">list</field><field name="state">code</field><field name="code">action = records.action_queue_retry()</field></record>
+    <record id="action_retry_selected_customer_data_queue_line" model="ir.actions.server"><field name="name">Queue selected Shopify failures</field><field name="model_id" ref="model_customer_data_queue_line"/><field name="binding_model_id" ref="model_customer_data_queue_line"/><field name="binding_view_types">list</field><field name="state">code</field><field name="code">action = records.action_queue_retry()</field></record>
+    <record id="action_retry_selected_order_data_queue_line" model="ir.actions.server"><field name="name">Queue selected Shopify failures</field><field name="model_id" ref="model_order_data_queue_line"/><field name="binding_model_id" ref="model_order_data_queue_line"/><field name="binding_view_types">list</field><field name="state">code</field><field name="code">action = records.action_queue_retry()</field></record>
+    <record id="action_retry_selected_inventory_data_queue_line" model="ir.actions.server"><field name="name">Queue selected Shopify failures</field><field name="model_id" ref="model_inventory_data_queue_line"/><field name="binding_model_id" ref="model_inventory_data_queue_line"/><field name="binding_view_types">list</field><field name="state">code</field><field name="code">action = records.action_queue_retry()</field></record>
+    <record id="action_retry_selected_shopify_graphql_inventory_adjustment" model="ir.actions.server"><field name="name">Queue selected Shopify failures</field><field name="model_id" ref="model_shopify_graphql_inventory_adjustment"/><field name="binding_model_id" ref="model_shopify_graphql_inventory_adjustment"/><field name="binding_view_types">list</field><field name="state">code</field><field name="code">action = records.action_queue_retry()</field></record>
+</odoo>

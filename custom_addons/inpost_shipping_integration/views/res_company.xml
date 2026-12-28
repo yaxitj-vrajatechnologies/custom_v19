@@ -10,11 +10,41 @@
                     <group>
                         <field name="use_inpost_shipping_provider"/>
                     </group>
+                    <div class="alert alert-info" role="status" invisible="not use_inpost_shipping_provider">
+                        <div class="fw-bold pb-2 mb-2 border-bottom">
+                            <i class="fa fa-info-circle me-1" title="Information"/>API URL Reference
+                        </div>
+                        <div><b>SandBox URL :</b> <code>https://stage-api.inpost-group.com</code></div>
+                        <div><b>Production URL :</b> <code>https://api.inpost-group.com</code></div>
+                        <div class="pt-2 mt-2 border-top">
+                            <a href="https://developers.inpost-group.com/authentication" target="_blank"
+                               role="button" class="btn btn-light btn-sm">
+                                <i class="fa fa-file-text-o me-1" title="Documentation"/>How to Obtain Credentials
+                            </a>
+                        </div>
+                    </div>
                     <group invisible="not use_inpost_shipping_provider">
-                        <field name="inpost_api_token" password="True"
-                               required="use_inpost_shipping_provider"/>
-                        <field name="inpost_organization_id" required="use_inpost_shipping_provider"/>
+                        <group colspan="2">
+                            <field name="inpost_api_url" string="API URL" required="use_inpost_shipping_provider"
+                                   placeholder="https://stage-api.inpost-group.com"/>
+                            <field name="inpost_client_id" string="Client ID"
+                                   required="use_inpost_shipping_provider"/>
+                            <field name="inpost_client_secret" string="Client Secret" password="True"
+                                   required="use_inpost_shipping_provider"/>
+                            <field name="inpost_organization_id" string="Organization ID"
+                                   required="use_inpost_shipping_provider"/>
+                            <field name="inpost_tracking_url" string="Tracking URL"/>
+                            <field name="inpost_eori_number" string="EORI Number"/>
+                            <field name="inpost_access_token"/>
+                        </group>
                     </group>
+                    <div class="text-muted mb-2" invisible="not use_inpost_shipping_provider">
+                        "Generate Token" requests a token and saves it here. All InPost API calls use this token; the
+                        scheduled action "InPost: Refresh Access Token" (every 5 minutes) renews it before it expires,
+                        and it is also renewed automatically when a call finds it expired.
+                    </div>
+                    <button name="action_inpost_generate_token" type="object" string="Generate Token" icon="fa-key"
+                            class="btn-secondary" invisible="not use_inpost_shipping_provider"/>
                 </page>
             </xpath>
         </field>

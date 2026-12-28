@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo><record id="view_graphql_return_list" model="ir.ui.view">
+    <field name="name">shopify.graphql.return.list</field>
+    <field name="model">shopify.graphql.return</field>
+    <field name="arch" type="xml">
+      <list create="false" edit="false" delete="false">
+        <field name="instance_id"/>
+        <field name="order_id"/>
+        <field name="return_ref"/>
+        <field name="remote_status"/>
+        <field name="state" widget="badge"/>
+        <field name="error"/>
+      </list>
+    </field>
+  </record>
+<record id="view_graphql_return_form" model="ir.ui.view">
+    <field name="name">shopify.graphql.return.form</field>
+    <field name="model">shopify.graphql.return</field>
+    <field name="arch" type="xml">
+      <form create="false" edit="false" delete="false">
+        <header>
+          <button name="action_approve" type="object" string="Approve" groups="stock.group_stock_manager" invisible="approved"/>
+          <button name="action_retry" type="object" string="Refresh / Retry" invisible="False"/>
+          <button name="action_refresh" type="object" string="Check Receipt" invisible="False"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="instance_id" readonly="1"/>
+            <field name="order_id" readonly="1"/>
+            <field name="return_ref" readonly="1"/>
+            <field name="name" readonly="1"/>
+            <field name="remote_status" readonly="1"/>
+            <field name="picking_ids" readonly="1"/>
+            <field name="error" readonly="1"/>
+            <field name="approved" readonly="1"/>
+<field name="validation_stage" readonly="1"/>
+<field name="receipt_evidence" readonly="1"/>
+<field name="target_location_id" readonly="1"/>
+<field name="refund_id" readonly="1"/>
+<field name="snapshot" readonly="1"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+<record id="action_graphql_return" model="ir.actions.act_window">
+    <field name="name">Returns</field>
+    <field name="res_model">shopify.graphql.return</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>
