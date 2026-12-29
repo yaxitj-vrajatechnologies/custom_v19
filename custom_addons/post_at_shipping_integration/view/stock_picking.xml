@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="post_at_stock_picking_form" model="ir.ui.view">
+        <field name="name">Post-At Delivery Order Services</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='carrier_data']" position="after">
+                <group name="post_at_services" string="Post-AT Services"
+                       invisible="delivery_type != 'post_at' or picking_type_code != 'outgoing' or not (post_at_cod or post_at_declared_value or post_at_insurance or post_at_pickup_service)">
+                    <div class="text-muted" colspan="2"
+                         invisible="not (post_at_cod or post_at_declared_value or post_at_insurance)">
+                        Leave an amount at 0 to use the value of the delivered products.
+                    </div>
+                    <field name="post_at_cod_amount" invisible="not post_at_cod" readonly="carrier_tracking_ref"/>
+                    <field name="post_at_declared_amount" invisible="not post_at_declared_value" readonly="carrier_tracking_ref"/>
+                    <field name="post_at_insured_amount" invisible="not post_at_insurance" readonly="carrier_tracking_ref"/>
+                    <field name="post_at_pickup_code" invisible="not post_at_pickup_service" readonly="carrier_tracking_ref"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

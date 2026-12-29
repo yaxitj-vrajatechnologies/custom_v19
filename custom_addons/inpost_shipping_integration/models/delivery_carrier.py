@@ -1,5 +1,6 @@
 import base64
 import json
+import math
 import re
 import uuid
 
@@ -75,7 +76,7 @@ class DeliveryCarrier(models.Model):
     inpost_cash_on_delivery = fields.Boolean(
         string="InPost Cash on Delivery",
         help="InPost collects the amount of the delivery order from the customer. Maximum 5000, in PLN inside "
-             "Poland and in EUR for other shipments. Your InPost contract must include it.")
+             "Poland and in EUR for other shipments. Your InPost contract must include it. Not available in Italy.")
     inpost_insurance = fields.Boolean(
         string="InPost Insurance",
         help="Insures the goods of the delivery order. Maximum 5000 per shipment, in PLN inside Poland and in EUR "
@@ -109,6 +110,10 @@ class DeliveryCarrier(models.Model):
     def _compute_inpost_use_locations(self):
         for carrier in self:
             carrier.inpost_use_locations = carrier.inpost_service in ('door_to_locker', 'locker_to_locker')
+
+    def _compute_can_generate_return(self):
+        super()._compute_can_generate_return()
+        self.filtered(lambda carrier: carrier.delivery_type == 'inpost').can_generate_return = True
 
     # ------------------------------------------------------------------
     # Odoo shipping provider methods
@@ -248,10 +253,79 @@ class DeliveryCarrier(models.Model):
                     break
                 tracking_numbers.append(response['trackingNumber'])
 
-            # 7. Labels
-            self._inpost_attach_labels(picking, tracking_numbers, company)
-            result.append({'exact_price': self.fixed_price, 'tracking_number': ",".join(tracking_numbers)})
-        return result
+                # 7. Labels
+                self._inpost_attach_labels(picking, tracking_numbers, company)
+                if self.return_label_on_delivery:
+                    try:
+                        self.get_return_label(picking)
+                    except UserError as error:
+                        # The shipment is already created at InPost: a return error must not block the delivery order
+                        picking.message_post(body=plaintext2html(_(
+                            "The InPost return label was not created.\n%(error)s", error=error)))
+                result.append({'exact_price': self.fixed_price, 'tracking_number': ",".join(tracking_numbers)})
+            return result
+
+    def inpost_get_return_label(self, pickings, tracking_number=None, origin_date=None):
+        """ Create the InPost return(s) from the customer to the warehouse and attach the return labels. Called by the
+            button Print Return Label of a return, and at the delivery when Generate Return Label is enabled """
+        for picking in pickings:
+            company = picking.company_id.sudo()
+            if picking.is_return_picking and picking.carrier_tracking_ref:
+                # The return already exists at InPost: only download its label again
+                self._inpost_attach_labels(picking, picking._inpost_get_tracking_numbers(), company, is_return=True)
+                continue
+
+            # 1. The customer sends the parcel, the warehouse receives it
+            route = self._inpost_get_route(picking)
+            organization_id = (company.inpost_organization_id or '').strip()
+            customer, warehouse = route['receiver'], route['sender']
+            origin = {'countryCode': customer.country_id.code or ''}
+            if origin['countryCode'] == 'GB':
+                northern_ireland = (customer.zip or '').strip().upper().startswith('BT')
+                origin['subdivisionCode'] = 'GB-NIR' if northern_ireland else 'GB-GBN'
+
+            # 2. Every package becomes its own return: InPost accepts one parcel per return
+            tracking_numbers = []
+            for package in self._get_packages_from_picking(picking, self.inpost_default_package_type_id):
+                weight = round(self._inpost_convert_weight_to_kg(package.weight), 2)
+                parcel = {'weight': {'amount': '%g' % weight, 'unit': 'KG'}}
+                height, width, length = [int(package.dimension.get(key) or 0) for key in
+                                         ('height', 'width', 'length')]
+                if height and width and length:
+                    # InPost refuses millimetres and decimals here: whole centimetres, rounded up
+                    parcel['dimensions'] = {
+                        'length': str(math.ceil(length / 10)), 'width': str(math.ceil(width / 10)),
+                        'height': str(math.ceil(height / 10)), 'unit': 'CM'}
+                try:
+                    response = self._inpost_send_request(
+                        'POST', '/returns/v1/organizations/%s/shipments' % organization_id, company, data={
+                            'sender': self._inpost_prepare_party(customer),
+                            'recipient': self._inpost_prepare_party(warehouse),
+                            'origin': origin,
+                            'destination': self._inpost_prepare_address(warehouse),
+                            'references': {
+                                'orderNumber': (picking.sale_id.name or picking.origin or picking.name)[:100]},
+                            'enableDropOffCode': False,  # False: InPost creates a label to print
+                            'parcels': [parcel],
+                        })
+                    number = (response.get('parcels') or [{}])[0].get('trackingNumber')
+                    if not number:
+                        raise UserError(_("InPost did not return a tracking number: %s", json.dumps(response)))
+                except UserError as error:
+                    if not tracking_numbers:
+                        raise
+                    # Keep the returns already created, else their numbers would be lost
+                    picking.message_post(body=plaintext2html(_(
+                        "Only %(done)s InPost return(s) were created.\n%(error)s",
+                        done=len(tracking_numbers), error=error)))
+                    break
+                tracking_numbers.append(number)
+
+            # 3. Tracking number and labels. A delivery order keeps the tracking number of its own shipment
+            if picking.is_return_picking:
+                picking.carrier_tracking_ref = ",".join(tracking_numbers)
+            picking.message_post(body=_("InPost return created: %s", ", ".join(tracking_numbers)))
+            self._inpost_attach_labels(picking, tracking_numbers, company, is_return=True)
 
     def inpost_get_tracking_link(self, picking):
         tracking_url = ((picking.company_id or self.company_id).sudo().inpost_tracking_url or '').strip()
@@ -527,28 +601,38 @@ class DeliveryCarrier(models.Model):
     # Labels
     # ------------------------------------------------------------------
 
-    def _inpost_attach_labels(self, picking, tracking_numbers, company):
+    def _inpost_attach_labels(self, picking, tracking_numbers, company, is_return=False):
         """ Attach the labels to the delivery order; a missing label must not block the shipment """
         label_format = self.inpost_label_format or 'application/pdf+json;format=A6'
+        path, prefix = '/shipping/v2/organizations/%s/shipments/%s/label', self._get_delivery_label_prefix()
+        if is_return:
+            # PDF A4 is the only label format of the Returns API
+            label_format = 'application/pdf;format=A4'
+            path, prefix = '/returns/v1/organizations/%s/shipments/%s/label', self.get_return_label_prefix()
         extension = 'zpl' if 'zpl' in label_format else 'epl' if 'epl' in label_format else 'pdf'
         labels = []
         for number in tracking_numbers:
             try:
                 result = self._inpost_send_request(
-                    'GET', '/shipping/v2/organizations/%s/shipments/%s/label' % (
-                        (company.inpost_organization_id or '').strip(), number),
+                    'GET', path % ((company.inpost_organization_id or '').strip(), number),
                     company, headers={'Accept': label_format})
                 label = result.get('label')
                 content = base64.b64decode((label.get('content') if isinstance(label, dict) else label) or '')
                 if not content:
                     raise UserError(_("InPost returned no label."))
-                labels.append(("%s-%s.%s" % (self._get_delivery_label_prefix(), number, extension), content))
+                labels.append(("%s-%s.%s" % (prefix, number, extension), content))
             except (UserError, ValueError) as error:
-                picking.message_post(body=plaintext2html(_(
-                    "The InPost label of %(number)s could not be downloaded. Use 'Get InPost Label' to try again."
-                    "\n%(error)s", number=number, error=error)))
+                if is_return and not picking.is_return_picking:
+                    # 'Get InPost Label' of a delivery order downloads its shipping label only
+                    message = _("The InPost return label of %(number)s could not be downloaded.\n%(error)s",
+                                number=number, error=error)
+                else:
+                    message = _("The InPost label of %(number)s could not be downloaded. Use 'Get InPost Label' to "
+                                "try again.\n%(error)s", number=number, error=error)
+                picking.message_post(body=plaintext2html(message))
         if labels:
-            picking.message_post(body=_("InPost shipping label(s) attached."), attachments=labels)
+            picking.message_post(body=_("InPost return label(s) attached.") if is_return
+            else _("InPost shipping label(s) attached."), attachments=labels)
 
     # ------------------------------------------------------------------
     # InPost points (parcel lockers and shops)

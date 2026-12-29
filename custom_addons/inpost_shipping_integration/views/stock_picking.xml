@@ -13,12 +13,12 @@
                             <field name="carrier_tracking_ref" readonly="1"/>
                             <field name="inpost_shipment_status"/>
                         </group>
-                        <group string="Amounts">
+                        <group string="Amounts" invisible="is_return_picking">
                             <field name="inpost_currency_id" invisible="1"/>
                             <field name="inpost_cod_amount" readonly="carrier_tracking_ref"/>
                             <field name="inpost_insurance_amount" readonly="carrier_tracking_ref"/>
                         </group>
-                        <group string="Customs" invisible="not inpost_customs_type">
+                        <group string="Customs" invisible="not inpost_customs_type or is_return_picking">
                             <field name="inpost_customs_type"/>
                             <field name="inpost_customs_currency_id" invisible="1"/>
                             <field name="inpost_declared_value" readonly="carrier_tracking_ref"/>
@@ -26,9 +26,10 @@
                             <field name="inpost_invoice_date" readonly="carrier_tracking_ref"/>
                         </group>
                     </group>
-                    <div class="text-muted" invisible="carrier_tracking_ref">
+                    <div class="text-muted" invisible="carrier_tracking_ref or is_return_picking">
                         Empty amounts and customs data are filled when the shipment is sent, from the quantities of this
-                        delivery order. Values you enter are kept. Cash on delivery and insurance are used only when they
+                        delivery order. Values you enter are kept. Cash on delivery and insurance are used only when
+                        they
                         are enabled on the shipping method.
                     </div>
                     <div class="d-flex flex-wrap gap-2 mb-3" invisible="not carrier_tracking_ref">

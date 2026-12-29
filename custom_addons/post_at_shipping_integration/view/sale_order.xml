@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="post_at_sale_order_form" model="ir.ui.view">
+        <field name="name">Post-At Pickup Locations</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_information']" position="after">
+                <page string="Post-AT Pickup Locations" name="post_at_pickup_locations"
+                      invisible="not post_at_carrier_use_locations">
+                    <group>
+                        <field name="post_at_selected_location"/>
+                    </group>
+                    <field name="post_at_pickup_point_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="street"/>
+                            <field name="zip"/>
+                            <field name="city"/>
+                            <field name="point_identifier"/>
+                            <button type="object" class="oe_link" icon="fa-arrow-right" name="set_location" string="Set Location"/>
+                        </list>
+                    </field>
+                    <button type="object" class="btn-secondary" name="get_post_at_locations" string="Get Locations"/>
+                    <div class="text-muted">
+                        Get Locations lists the 10 Post locations closest to the zip code of the delivery address.
+                        Set Location selects one, its code is then filled in on the delivery order.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

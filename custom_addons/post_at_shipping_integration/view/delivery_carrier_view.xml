@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="post_at_delivery_method_configuration" model="ir.ui.view">
+        <field name="name">Post-At Carrier Information</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='destination']" position='before'>
+                <page string="Post-AT Configuration" name="aftership_configuration"
+                      invisible="delivery_type != 'post_at'">
+                    <group>
+                        <group>
+                            <field name="company_id" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_default_package_id" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_product_code" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_paper_layout_id" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_label_format_id" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_label_format_type" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_custom_options" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_units" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_return_mode" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_return_option" required="delivery_type == 'post_at'"/>
+                            <field name="post_at_document_id" required="delivery_type == 'post_at'"/>
+
+                        </group>
+                        <group string="Additional Services">
+                            <div class="text-muted" colspan="2">
+                                The services apply to every shipment of this shipping method. Create a separate
+                                shipping method if only some orders need a service. Post rejects a service that
+                                your product or contract does not allow.
+                            </div>
+                            <field name="post_at_cod"/>
+                            <field name="post_at_cod_bank_account_id" invisible="not post_at_cod" required="post_at_cod and delivery_type == 'post_at'"/>
+                            <field name="post_at_insurance"/>
+                            <field name="post_at_declared_value"/>
+                            <field name="post_at_pickup_service"/>
+                            <field name="post_at_use_locations" invisible="post_at_pickup_service not in ('052', '053')"/>
+                            <field name="post_at_signature"/>
+                            <field name="post_at_saturday_delivery"/>
+                            <field name="post_at_sender_info" placeholder="e.g. shipping@company.com"/>
+                            <div class="text-muted" colspan="2">
+                                Amounts and the pickup location code are entered on the delivery order.
+                                Dangerous goods (LQ) are enabled on the product, Inventory tab.
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

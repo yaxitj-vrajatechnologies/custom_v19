@@ -14,8 +14,14 @@
                         <div class="fw-bold pb-2 mb-2 border-bottom">
                             <i class="fa fa-info-circle me-1" title="Information"/>API URL Reference
                         </div>
-                        <div><b>SandBox URL :</b> <code>https://stage-api.inpost-group.com</code></div>
-                        <div><b>Production URL :</b> <code>https://api.inpost-group.com</code></div>
+                        <div>
+                            <b>SandBox URL :</b>
+                            <code>https://stage-api.inpost-group.com</code>
+                        </div>
+                        <div>
+                            <b>Production URL :</b>
+                            <code>https://api.inpost-group.com</code>
+                        </div>
                         <div class="pt-2 mt-2 border-top">
                             <a href="https://developers.inpost-group.com/authentication" target="_blank"
                                role="button" class="btn btn-light btn-sm">
@@ -33,6 +39,7 @@
                                    required="use_inpost_shipping_provider"/>
                             <field name="inpost_organization_id" string="Organization ID"
                                    required="use_inpost_shipping_provider"/>
+                            <field name="inpost_scope" string="Scopes"/>
                             <field name="inpost_tracking_url" string="Tracking URL"/>
                             <field name="inpost_eori_number" string="EORI Number"/>
                             <field name="inpost_access_token"/>

@@ -1,0 +1,23 @@
+<odoo>
+    <record id="post_at_credential_configuration" model="ir.ui.view">
+        <field name="name">Post-At Configuration</field>
+        <field name="model">res.company</field>
+        <field name="type">form</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="Post-At Configuration">
+                    <group>
+                        <field name="use_post_at_shipping_provider"/>
+                    </group>
+                    <group invisible="use_post_at_shipping_provider != True">
+                        <field name="post_at_api_url"/>
+                        <field name="post_at_client_id"/>
+                        <field name="post_at_org_unit_id"/>
+                        <field name="post_at_org_unit_guid"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

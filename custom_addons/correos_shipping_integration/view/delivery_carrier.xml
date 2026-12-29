@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="correos_shipping_provider_details" model="ir.ui.view">
+        <field name="name">delivery.carrier</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='destination']" position='before'>
+                <page string="Configuration" name="correos_configuration"
+                      invisible="delivery_type != 'correos_provider'">
+                    <group>
+                        <group>
+                            <field name="company_id" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="correos_provider_package_id" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="correos_label_type" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="corres_product_code_delivery_mode"
+                                   required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="correos_customs_content_type" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="instructions_do_not_deliver" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="extra_volumetric"
+                                   required="corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"
+                                   invisible="delivery_type != 'correos_provider' or not corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"/>
+                            <field name="household_appliances_type"
+                                   required="corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"
+                                   invisible="delivery_type != 'correos_provider' or not corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

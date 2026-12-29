@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_company_correos_configuration" model="ir.ui.view">
+        <field name="name">Correos Configuration</field>
+        <field name="model">res.company</field>
+        <field name="type">form</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="Correos Configuration">
+                    <group>
+                        <field name="use_correos_shipping_provider"/>
+                    </group>
+<!--                    <group invisible="use_correos_shipping_provider != True">-->
+<!--                        <field name="correos_api_url" required="use_correos_shipping_provider != False"/>-->
+<!--                        <field name="correos_api_client_id" required="use_correos_shipping_provider != False"/>-->
+<!--                        <field name="correos_api_client_secret" required="use_correos_shipping_provider != False"/>-->
+<!--                        <field name="correos_authorisation_token" readonly="1"/>-->
+<!--                    </group>-->
+<!--                    <group>-->
+<!--                        <button name="generate_correos_authorisation_token" string="Generate Access Token"-->
+<!--                                class="oe_highlight" type="object"/>-->
+<!--                    </group>-->
+
+                    <div class="row mt16 o_settings_container"
+                         invisible="use_correos_shipping_provider != True">
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="API URL" for="correos_api_url"/>
+                                <div class="text-muted">
+                                    Staging – https://api1.correospre.es
+                                    <br/>
+                                    Production – https://api1.correos.es
+                                </div>
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_api_url" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--                    Username  & password-->
+                    <div class="row mt16 o_settings_container" invisible="use_correos_shipping_provider != True">
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Client ID" for="correos_api_client_id"/>
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_api_client_id" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password (right column) -->
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Client Secret" for="correos_api_client_secret" />
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_api_client_secret" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--                   Contract Number and Client Number-->
+                    <div class="row mt16 o_settings_container" invisible="use_correos_shipping_provider != True">
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Preregister Product Client ID" for="correos_preregister_client_id"/>
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_preregister_client_id" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Preregister Product Client Secret" for="correos_preregister_client_secret"/>
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_preregister_client_secret" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Contract Number" for="correos_contract_number"/>
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_contract_number" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Client Number" for="correos_client_number" />
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_client_number" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Labeller Code" for="correos_labeller_code" />
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_labeller_code" required="use_correos_shipping_provider == True"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt16 o_settings_container"
+                         invisible="use_correos_shipping_provider != True">
+
+                        <!-- Client ID (left) -->
+                        <div class="col-xs-12 col-md-6 o_setting_box">
+                            <div class="o_setting_left_pane"/>
+                            <div class="o_setting_right_pane">
+                                <label string="Authorisation Token" for="correos_authorisation_token"/>
+                                <div class="text-muted">
+                                    <b>
+                                        <field name="correos_authorisation_token" readonly="1"/>
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <group>
+                        <button name="generate_correos_authorisation_token" string="Generate Access Token"
+                                class="oe_highlight" type="object" invisible="use_correos_shipping_provider != True"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

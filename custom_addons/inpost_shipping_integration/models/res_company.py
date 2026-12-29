@@ -1,3 +1,4 @@
+import base64
 import json
 import logging
 from datetime import timedelta
@@ -44,7 +45,8 @@ class ResCompany(models.Model):
              "it, or leave it empty to show no tracking link.")
     inpost_scope = fields.Char(
         string="InPost Scopes",
-        default='openid api:points:read api:shipments:read api:shipments:write api:tracking:read',
+        default='openid api:points:read api:shipments:read api:shipments:write api:tracking:read api:returns:read '
+                'api:returns:write',
         help="Permissions requested with the token, separated by a space. They must be enabled by InPost for your "
              "Client ID. If InPost answers invalid_scope, remove the ones you do not have. Leave it empty to send "
              "no scope.")
@@ -79,6 +81,9 @@ class ResCompany(models.Model):
             _logger.warning("InPost connection error on %s: %s", url, error)
             raise UserError(_("Odoo could not connect to InPost. Please check the internet connection and the InPost "
                               "URL: %s", url))
+        if response.status_code < 300 and response.content.startswith(b'%PDF'):
+            # The Returns API sends the label as a PDF file and not inside a JSON answer
+            return {'label': base64.b64encode(response.content).decode()}
         try:
             result = response.json() if response.content else {}
         except ValueError:
@@ -94,6 +99,7 @@ class ResCompany(models.Model):
         result = result if isinstance(result, dict) else {}
         errors = result.get('errors')
         message = result.get('message')
+        details = result.get('details')
         if isinstance(message, str) and message.startswith('{'):
             # The Location API answers with a JSON text: {"status": 400, "key": "...", "error": "Post code not found."}
             try:
@@ -107,6 +113,18 @@ class ResCompany(models.Model):
                 for field, error in errors.items())
         elif errors and isinstance(errors, list):
             message = "\n".join(map(str, errors))
+        elif details and isinstance(details, dict):
+            # Returns API: {"shipment": [{"sender": [{"email": ["The value has an invalid format."]}]}]}
+            lines, values = [], [('', details)]
+            while values:
+                field, value = values.pop(0)
+                if isinstance(value, dict):
+                    values += [("%s.%s" % (field, key) if field else key, item) for key, item in value.items()]
+                elif isinstance(value, list):
+                    values += [(field, item) for item in value]
+                else:
+                    lines.append("%s: %s" % (field, value))
+            message = "\n".join(lines) or message
         else:
             message = (message or result.get('detail') or result.get('error_description') or result.get('title')
                        or result.get('error') or "HTTP %s %s" % (response.status_code, response.reason or ''))
