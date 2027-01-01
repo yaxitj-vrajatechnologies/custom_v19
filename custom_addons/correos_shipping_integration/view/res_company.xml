@@ -7,146 +7,61 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[last()]" position="after">
-                <page string="Correos Configuration">
+                <page string="Correos Configuration" name="correos_configuration">
                     <group>
                         <field name="use_correos_shipping_provider"/>
                     </group>
-<!--                    <group invisible="use_correos_shipping_provider != True">-->
-<!--                        <field name="correos_api_url" required="use_correos_shipping_provider != False"/>-->
-<!--                        <field name="correos_api_client_id" required="use_correos_shipping_provider != False"/>-->
-<!--                        <field name="correos_api_client_secret" required="use_correos_shipping_provider != False"/>-->
-<!--                        <field name="correos_authorisation_token" readonly="1"/>-->
-<!--                    </group>-->
-<!--                    <group>-->
-<!--                        <button name="generate_correos_authorisation_token" string="Generate Access Token"-->
-<!--                                class="oe_highlight" type="object"/>-->
-<!--                    </group>-->
-
-                    <div class="row mt16 o_settings_container"
-                         invisible="use_correos_shipping_provider != True">
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="API URL" for="correos_api_url"/>
-                                <div class="text-muted">
-                                    Staging – https://api1.correospre.es
-                                    <br/>
-                                    Production – https://api1.correos.es
-                                </div>
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_api_url" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
+                    <div class="alert alert-info" role="status" invisible="not use_correos_shipping_provider">
+                        <div class="fw-bold pb-2 mb-2 border-bottom">
+                            <i class="fa fa-info-circle me-1" title="Information"/>API URL Reference
+                        </div>
+                        <div><b>SandBox URL :</b> <code>https://api1.correospre.es</code></div>
+                        <div><b>Production URL :</b> <code>https://api1.correos.es</code></div>
+                        <div class="mt-2">
+                            The sandbox works only after Correos has authorised the public static IP of your Odoo
+                            server.
+                        </div>
+                        <div class="pt-2 mt-2 border-top">
+                            <a href="https://anypoint.mulesoft.com/exchange/portals/sociedad-estatal-correos/"
+                               target="_blank" role="button" class="btn btn-light btn-sm">
+                                <i class="fa fa-file-text-o me-1" title="Documentation"/>Correos Developer Portal
+                            </a>
                         </div>
                     </div>
-                    <!--                    Username  & password-->
-                    <div class="row mt16 o_settings_container" invisible="use_correos_shipping_provider != True">
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Client ID" for="correos_api_client_id"/>
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_api_client_id" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Password (right column) -->
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Client Secret" for="correos_api_client_secret" />
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_api_client_secret" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!--                   Contract Number and Client Number-->
-                    <div class="row mt16 o_settings_container" invisible="use_correos_shipping_provider != True">
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Preregister Product Client ID" for="correos_preregister_client_id"/>
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_preregister_client_id" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Preregister Product Client Secret" for="correos_preregister_client_secret"/>
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_preregister_client_secret" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Contract Number" for="correos_contract_number"/>
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_contract_number" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Client Number" for="correos_client_number" />
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_client_number" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Labeller Code" for="correos_labeller_code" />
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_labeller_code" required="use_correos_shipping_provider == True"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mt16 o_settings_container"
-                         invisible="use_correos_shipping_provider != True">
-
-                        <!-- Client ID (left) -->
-                        <div class="col-xs-12 col-md-6 o_setting_box">
-                            <div class="o_setting_left_pane"/>
-                            <div class="o_setting_right_pane">
-                                <label string="Authorisation Token" for="correos_authorisation_token"/>
-                                <div class="text-muted">
-                                    <b>
-                                        <field name="correos_authorisation_token" readonly="1"/>
-                                    </b>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <group>
-                        <button name="generate_correos_authorisation_token" string="Generate Access Token"
-                                class="oe_highlight" type="object" invisible="use_correos_shipping_provider != True"/>
+                    <group invisible="not use_correos_shipping_provider">
+                        <group string="Correos ID (Token)" name="correos_token">
+                            <field name="correos_api_url" required="use_correos_shipping_provider"
+                                   placeholder="https://api1.correospre.es"/>
+                            <field name="correos_api_client_id" required="use_correos_shipping_provider"/>
+                            <field name="correos_api_client_secret" password="True"
+                                   required="use_correos_shipping_provider"/>
+                            <field name="correos_scope"/>
+                            <field name="correos_authorisation_token" readonly="1"/>
+                            <field name="correos_token_expiry"/>
+                        </group>
+                        <group string="API Credentials" name="correos_api">
+                            <field name="correos_preregister_client_id" required="use_correos_shipping_provider"/>
+                            <field name="correos_preregister_client_secret" password="True"
+                                   required="use_correos_shipping_provider"/>
+                        </group>
+                        <group string="Contract" name="correos_contract">
+                            <field name="correos_contract_number" required="use_correos_shipping_provider"/>
+                            <field name="correos_client_number" required="use_correos_shipping_provider"/>
+                            <field name="correos_labeller_code" required="use_correos_shipping_provider"/>
+                        </group>
+                        <group string="Cash on Delivery and Customs" name="correos_cod_customs">
+                            <field name="correos_cod_iban"/>
+                            <field name="correos_signatory_name"/>
+                            <field name="correos_signatory_dni"/>
+                        </group>
                     </group>
+                    <div class="text-muted mb-2" invisible="not use_correos_shipping_provider">
+                        "Generate Access Token" requests a token and saves it here. All Correos calls use this token; it
+                        is valid for 30 minutes and is renewed automatically. After you change the API URL, change the
+                        credentials too: sandbox and production have different ones.
+                    </div>
+                    <button name="generate_correos_authorisation_token" type="object" string="Generate Access Token"
+                            icon="fa-key" class="btn-secondary" invisible="not use_correos_shipping_provider"/>
                 </page>
             </xpath>
         </field>

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
         <record id="correos_shipping_delivery_order_view" model="ir.ui.view">
@@ -8,6 +9,50 @@
                 <xpath expr="//field[@name='carrier_id']" position="after">
                     <field name="correos_package_code" readonly="1"
                            invisible="delivery_type != 'correos_provider'"/>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page string="Correos" name="correos_information" invisible="delivery_type != 'correos_provider'">
+                        <group>
+                            <group string="Shipment">
+                                <field name="carrier_tracking_ref" readonly="1"/>
+                                <field name="correos_shipment_status"/>
+                                <field name="correos_customs_required"/>
+                            </group>
+                            <group string="Services" invisible="correos_enabled_options in (False, 'dangerous')">
+                                <field name="correos_enabled_options" invisible="1"/>
+                                <field name="correos_currency_id" invisible="1"/>
+                                <field name="correos_cod_amount" readonly="carrier_tracking_ref"
+                                       invisible="'cod' not in (correos_enabled_options or '')"/>
+                                <field name="correos_declared_amount" readonly="carrier_tracking_ref"
+                                       invisible="'declared' not in (correos_enabled_options or '')"/>
+                                <field name="correos_insurance_amount" readonly="carrier_tracking_ref"
+                                       invisible="'insurance' not in (correos_enabled_options or '')"/>
+                            </group>
+                        </group>
+                        <div class="text-muted" invisible="carrier_tracking_ref">
+                            Empty amounts are filled when the shipment is sent, from the quantities of this delivery
+                            order. Values you enter are kept. An amount is used only when its option is enabled on the
+                            shipping method.
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3" invisible="not carrier_tracking_ref">
+                            <button name="action_correos_update_status" type="object" string="Update Correos Status"
+                                    class="btn-secondary"/>
+                            <button name="action_correos_get_label" type="object" string="Get Correos Label"
+                                    class="btn-secondary"/>
+                            <button name="action_correos_get_proof_of_delivery" type="object"
+                                    string="Get Proof of Delivery" class="btn-secondary"/>
+                            <button name="action_correos_print_customs_document" type="object"
+                                    string="Print DCAF" context="{'correos_document_type': 5}"
+                                    class="btn-secondary" invisible="not correos_customs_required"/>
+                            <button name="action_correos_print_customs_document" type="object"
+                                    string="Print DDP" context="{'correos_document_type': 6}"
+                                    class="btn-secondary" invisible="not correos_customs_required"/>
+                        </div>
+                        <div class="text-muted" invisible="not carrier_tracking_ref">
+                            Labels and documents are attached to the chatter. The proof of delivery is available after
+                            the parcel is delivered.
+                        </div>
+                    </page>
                 </xpath>
             </field>
         </record>

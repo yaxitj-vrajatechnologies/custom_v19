@@ -1,6 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-
-
-
-
-
+access_correos_point_vts_user,correos.point.vts.user,model_correos_point_vts,stock.group_stock_user,1,1,1,1
+access_correos_point_vts_salesman,correos.point.vts.salesman,model_correos_point_vts,sales_team.group_sale_salesman,1,1,1,1
+access_correos_point_vts_employee,correos.point.vts.employee,model_correos_point_vts,base.group_user,1,0,0,0

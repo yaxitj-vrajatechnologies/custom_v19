@@ -40,10 +40,7 @@
                             <field name="inpost_pickup_type" widget="radio"
                                    invisible="not inpost_use_locations"
                                    required="delivery_type == 'inpost' and inpost_use_locations"/>
-                        </group>
-                        <group string="Returns" name="inpost_returns">
-                            <field name="return_label_on_delivery"/>
-                            <field name="get_return_label_from_portal" invisible="not return_label_on_delivery"/>
+                            <field name="inpost_point_limit" invisible="not inpost_use_locations"/>
                         </group>
                         <group string="Customs" name="inpost_customs">
                             <field name="inpost_export_reason" required="delivery_type == 'inpost'"/>

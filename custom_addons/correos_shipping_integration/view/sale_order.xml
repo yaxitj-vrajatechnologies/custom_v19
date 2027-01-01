@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
         <record id="test_shipping_sale_order_view" model="ir.ui.view">
@@ -5,18 +6,38 @@
             <field name="model">sale.order</field>
             <field name="inherit_id" ref="sale.view_order_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//page[last()]" position="after">
-<!--                    <page string="">-->
-<!--                        <group>-->
-<!--                            <group>-->
-
-<!--                            </group>-->
-<!--                        </group>-->
-<!--                    </page>-->
+                <xpath expr="//notebook" position="inside">
+                    <page string="Correos Points" name="correos_points" invisible="not correos_use_locations">
+                        <field name="correos_use_locations" invisible="1"/>
+                        <group>
+                            <group>
+                                <field name="carrier_id" readonly="1"/>
+                                <field name="correos_selected_point"/>
+                            </group>
+                        </group>
+                        <field name="correos_point_ids" readonly="1" invisible="not correos_point_ids">
+                            <list decoration-success="is_selected">
+                                <field name="is_selected" column_invisible="1"/>
+                                <field name="name"/>
+                                <field name="point_name"/>
+                                <field name="street"/>
+                                <field name="zip"/>
+                                <field name="city"/>
+                                <field name="opening_hours" optional="hide"/>
+                                <button name="action_correos_select_point" type="object" string="Select"
+                                        icon="fa-check" invisible="is_selected or parent.state == 'cancel'"/>
+                            </list>
+                        </field>
+                        <button name="action_correos_search_points" type="object" string="Search Correos Points"
+                                class="btn-primary" colspan="2" invisible="state == 'cancel'"/>
+                        <div class="text-muted">
+                            Search Correos Points lists the offices or Citypaq of the province with the closest post
+                            code, then Select sets one. A point chosen by the customer at the website checkout is shown
+                            here too. Delivery orders that are not sent yet use the selected point.
+                        </div>
+                    </page>
                 </xpath>
-
             </field>
         </record>
-
     </data>
 </odoo>

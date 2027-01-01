@@ -13,12 +13,16 @@
                             <field name="carrier_tracking_ref" readonly="1"/>
                             <field name="inpost_shipment_status"/>
                         </group>
-                        <group string="Amounts" invisible="is_return_picking">
+                        <group string="Amounts" invisible="not inpost_cash_on_delivery and not inpost_insurance">
                             <field name="inpost_currency_id" invisible="1"/>
-                            <field name="inpost_cod_amount" readonly="carrier_tracking_ref"/>
-                            <field name="inpost_insurance_amount" readonly="carrier_tracking_ref"/>
+                            <field name="inpost_cash_on_delivery" invisible="1"/>
+                            <field name="inpost_insurance" invisible="1"/>
+                            <field name="inpost_cod_amount" readonly="carrier_tracking_ref"
+                                   invisible="not inpost_cash_on_delivery"/>
+                            <field name="inpost_insurance_amount" readonly="carrier_tracking_ref"
+                                   invisible="not inpost_insurance"/>
                         </group>
-                        <group string="Customs" invisible="not inpost_customs_type or is_return_picking">
+                        <group string="Customs" invisible="not inpost_customs_type">
                             <field name="inpost_customs_type"/>
                             <field name="inpost_customs_currency_id" invisible="1"/>
                             <field name="inpost_declared_value" readonly="carrier_tracking_ref"/>
@@ -26,7 +30,7 @@
                             <field name="inpost_invoice_date" readonly="carrier_tracking_ref"/>
                         </group>
                     </group>
-                    <div class="text-muted" invisible="carrier_tracking_ref or is_return_picking">
+                    <div class="text-muted" invisible="carrier_tracking_ref">
                         Empty amounts and customs data are filled when the shipment is sent, from the quantities of this
                         delivery order. Values you enter are kept. Cash on delivery and insurance are used only when
                         they

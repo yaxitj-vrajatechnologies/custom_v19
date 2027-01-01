@@ -1,4 +1,3 @@
-import base64
 import json
 import logging
 from datetime import timedelta
@@ -45,8 +44,7 @@ class ResCompany(models.Model):
              "it, or leave it empty to show no tracking link.")
     inpost_scope = fields.Char(
         string="InPost Scopes",
-        default='openid api:points:read api:shipments:read api:shipments:write api:tracking:read api:returns:read '
-                'api:returns:write',
+        default='openid api:points:read api:shipments:read api:shipments:write api:tracking:read',
         help="Permissions requested with the token, separated by a space. They must be enabled by InPost for your "
              "Client ID. If InPost answers invalid_scope, remove the ones you do not have. Leave it empty to send "
              "no scope.")
@@ -81,9 +79,6 @@ class ResCompany(models.Model):
             _logger.warning("InPost connection error on %s: %s", url, error)
             raise UserError(_("Odoo could not connect to InPost. Please check the internet connection and the InPost "
                               "URL: %s", url))
-        if response.status_code < 300 and response.content.startswith(b'%PDF'):
-            # The Returns API sends the label as a PDF file and not inside a JSON answer
-            return {'label': base64.b64encode(response.content).decode()}
         try:
             result = response.json() if response.content else {}
         except ValueError:
@@ -114,7 +109,7 @@ class ResCompany(models.Model):
         elif errors and isinstance(errors, list):
             message = "\n".join(map(str, errors))
         elif details and isinstance(details, dict):
-            # Returns API: {"shipment": [{"sender": [{"email": ["The value has an invalid format."]}]}]}
+            # {"shipment": [{"sender": [{"email": ["The value has an invalid format."]}]}]}
             lines, values = [], [('', details)]
             while values:
                 field, value = values.pop(0)

@@ -6,23 +6,28 @@
         <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='destination']" position='before'>
-                <page string="Configuration" name="correos_configuration"
+                <page string="Correos Configuration" name="correos_configuration"
                       invisible="delivery_type != 'correos_provider'">
-                    <group>
-                        <group>
+
+                    <!-- General settings -->
+                    <group name="correos_general">
+                        <group string="Account" name="correos_account">
                             <field name="company_id" required="delivery_type == 'correos_provider'"
                                    invisible="delivery_type != 'correos_provider'"/>
                             <field name="correos_provider_package_id" required="delivery_type == 'correos_provider'"
                                    invisible="delivery_type != 'correos_provider'"/>
+                        </group>
+                        <group string="Label" name="correos_label">
                             <field name="correos_label_type" required="delivery_type == 'correos_provider'"
                                    invisible="delivery_type != 'correos_provider'"/>
+                            <field name="correos_label_print_mode" invisible="correos_label_type != '2'"/>
+                        </group>
+                        <group string="Services" name="correos_services">
                             <field name="corres_product_code_delivery_mode"
                                    required="delivery_type == 'correos_provider'"
                                    invisible="delivery_type != 'correos_provider'"/>
-                            <field name="correos_customs_content_type" required="delivery_type == 'correos_provider'"
-                                   invisible="delivery_type != 'correos_provider'"/>
-                            <field name="instructions_do_not_deliver" required="delivery_type == 'correos_provider'"
-                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="correos_signature_confirmation"
+                                   invisible="corres_product_code_delivery_mode not in ['PADXA|DOUAOF', 'PADXA|OFUAOF', 'PAFXB|DOUAOF', 'PAFXB|OFUAOF', 'PAFXB|URUAOF'] and not correos_signature_confirmation"/>
                             <field name="extra_volumetric"
                                    required="corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"
                                    invisible="delivery_type != 'correos_provider' or not corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"/>
@@ -30,7 +35,131 @@
                                    required="corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"
                                    invisible="delivery_type != 'correos_provider' or not corres_product_code_delivery_mode in ['LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']"/>
                         </group>
+                        <group string="Pickup Points" name="correos_pickup_points">
+                            <field name="correos_provider_use_locations"/>
+                            <field name="correos_pickup_type" widget="radio"
+                                   invisible="not correos_provider_use_locations"
+                                   required="delivery_type == 'correos_provider' and correos_provider_use_locations"/>
+                            <field name="correos_point_limit" invisible="not correos_provider_use_locations"/>
+                        </group>
+                        <group string="Customs" name="correos_customs">
+                            <field name="correos_customs_content_type" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                            <field name="instructions_do_not_deliver" required="delivery_type == 'correos_provider'"
+                                   invisible="delivery_type != 'correos_provider'"/>
+                        </group>
                     </group>
+                    <div class="text-muted small mb-3">
+                        <div invisible="not correos_provider_use_locations">
+                            <b>Pickup Points:</b>
+                            only in Spain. The point is chosen on a map at the website checkout or
+                            on the sales order (tab Correos Points).
+                            Citypaq needs a mobile number of the customer and the size of the package.
+                        </div>
+                        <div invisible="not correos_signature_confirmation">
+                            <b>Signature Confirmation:</b>
+                            download it on the delivery order (tab Correos). The Token
+                            Scopes of the company must contain ECD.
+                        </div>
+                        <div>
+                            <b>Customs:</b>
+                            customs data is sent automatically outside the European Union and between
+                            the Peninsula, the Canary Islands, Ceuta and Melilla. Set the HS Code, Origin of Goods and
+                            Weight on the products, and the Tax ID on the address of the warehouse.
+                        </div>
+                    </div>
+
+                    <!-- Cash on Delivery, Declared Value, Insurance and Dangerous Goods -->
+                    <separator string="Cash on Delivery, Declared Value, Insurance and Dangerous Goods"/>
+                    <div class="row">
+                        <div class="col-lg-6 mb-3" name="correos_cod_block">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="correos_cash_on_delivery" nolabel="1"/>
+                                <label for="correos_cash_on_delivery" class="fw-bold"/>
+                            </div>
+                            <div class="alert alert-warning mt-2 mb-0 py-2" role="alert"
+                                 invisible="not correos_cash_on_delivery or corres_product_code_delivery_mode in ['PADXA|DOUAOF', 'PADXA|OFUAOF', 'PAFXB|DOUAOF', 'PAFXB|OFUAOF', 'PAFXB|URUAOF', 'PAAXD|DOUAOF', 'PAAXK|DOUAOF']">
+                                Not possible with the selected Correos Service: delivery orders will be blocked. Only
+                                for Paq Premium, Paq Standard, Paq Azul (not Citypaq) and International Economic
+                                Package.
+                            </div>
+                            <div class="text-muted small mt-1" invisible="not correos_cash_on_delivery">
+                                Correos collects the amount from the customer.
+                                <ul class="ps-3 mb-0">
+                                    <li>Amount set per delivery order (Correos tab); left at 0, it is the value of the
+                                        products of that delivery order.
+                                    </li>
+                                    <li>Maximum 2499.99 EUR (2499.00 for International Economic Package).</li>
+                                    <li>Enter the Cash on Delivery IBAN on the company.</li>
+                                    <li>Your Correos contract must include it.</li>
+                                </ul>
+                            </div>
+                            <group invisible="not correos_cash_on_delivery">
+                                <field name="correos_cod_bulk_payment"
+                                       invisible="corres_product_code_delivery_mode == 'PAAXK|DOUAOF'"/>
+                                <field name="correos_cod_office_code" placeholder="2800016"
+                                       invisible="corres_product_code_delivery_mode != 'PAAXK|DOUAOF'"
+                                       required="correos_cash_on_delivery and corres_product_code_delivery_mode == 'PAAXK|DOUAOF'"/>
+                            </group>
+                        </div>
+                        <div class="col-lg-6 mb-3" name="correos_declared_value_block">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="correos_declared_value" nolabel="1"/>
+                                <label for="correos_declared_value" class="fw-bold"/>
+                            </div>
+                            <div class="alert alert-warning mt-2 mb-0 py-2" role="alert"
+                                 invisible="not correos_declared_value or corres_product_code_delivery_mode in ['PADXA|DOUAOF', 'PADXA|OFUAOF', 'PADXA|CIUAOF', 'PAFXB|DOUAOF', 'PAFXB|OFUAOF', 'PAFXB|CIUAOF', 'PAFXB|URUAOF', 'PAAXK|DOUAOF', 'LOHXM|PCUAOF', 'LOJXO|PCUAOF', 'LOJXO|DSUAOF', 'LOJXO|DCUAOF', 'LOJXO|CAUAOF']">
+                                Not possible with the selected Correos Service: delivery orders will be blocked. Only
+                                for Paq Premium, Paq Standard, International Economic Package, Pallet and Correos XL.
+                            </div>
+                            <div class="text-muted small mt-1" invisible="not correos_declared_value">
+                                Declares the value of the goods to Correos.
+                                <ul class="ps-3 mb-0">
+                                    <li>Value set per delivery order (Correos tab); left at 0, it is the value of the
+                                        products of that delivery order.
+                                    </li>
+                                    <li>Maximum 6000 EUR; for International Economic Package it depends on the
+                                        country.
+                                    </li>
+                                    <li>Your Correos contract must include it.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 mb-3" name="correos_insurance_block">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="correos_insurance" nolabel="1"/>
+                                <label for="correos_insurance" class="fw-bold"/>
+                            </div>
+                            <div class="alert alert-warning mt-2 mb-0 py-2" role="alert"
+                                 invisible="not correos_insurance or corres_product_code_delivery_mode in ['PAAXH|DOUAOF', 'PAAXI|DOUAOF']">
+                                Not possible with the selected Correos Service: delivery orders will be blocked. Only
+                                for Paq Premium International and Paq Standard International.
+                            </div>
+                            <div class="text-muted small mt-1" invisible="not correos_insurance">
+                                Correos insures the goods of the delivery order.
+                                <ul class="ps-3 mb-0">
+                                    <li>Value set per delivery order (Correos tab); left at 0, it is the value of the
+                                        products of that delivery order.
+                                    </li>
+                                    <li>The maximum depends on the country.</li>
+                                    <li>Your Correos contract must include it.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 mb-3" name="correos_dangerous_goods_block">
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="correos_dangerous_goods" nolabel="1"/>
+                                <label for="correos_dangerous_goods" class="fw-bold"/>
+                            </div>
+                            <div class="text-muted small mt-1" invisible="not correos_dangerous_goods">
+                                Declares the packages with dangerous goods to Correos.
+                                <ul class="ps-3 mb-0">
+                                    <li>Enable 'Correos Dangerous Goods' on the products (Correos tab).</li>
+                                    <li>Ask Correos first if your products can be shipped.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                 </page>
             </xpath>
         </field>

@@ -21,6 +21,9 @@ class StockPicking(models.Model):
     ], string="InPost Customs Rule", compute='_compute_inpost_route',
         help="Customs rule of InPost for this route. Channel Islands: every product needs an Origin of Goods. Full "
              "Customs Declaration: also an HS Code on every product and the EORI Number on the company.")
+    inpost_cash_on_delivery = fields.Boolean(
+        related='carrier_id.inpost_cash_on_delivery', string="InPost Cash on Delivery Enabled")
+    inpost_insurance = fields.Boolean(related='carrier_id.inpost_insurance', string="InPost Insurance Enabled")
     inpost_cod_amount = fields.Monetary(
         string="InPost Cash on Delivery", currency_field='inpost_currency_id', copy=False,
         help="Amount InPost collects for THIS delivery order, taxes included, at most 5000. Leave 0: it is filled "
@@ -58,12 +61,6 @@ class StockPicking(models.Model):
             picking.inpost_customs_currency_id = self.env.ref('base.%s' % route['customs_currency'])
             picking.inpost_customs_type = route['customs_type']
 
-    def _compute_return_picking(self):
-        super()._compute_return_picking()
-        # Only a return from the customer uses the Returns API. A return to the vendor is a normal InPost shipment
-        self.filtered(lambda picking: picking.delivery_type == 'inpost'
-                                      and picking.picking_type_code != 'incoming').is_return_picking = False
-
     def _inpost_get_tracking_numbers(self):
         self.ensure_one()
         return [number.strip() for number in (self.carrier_tracking_ref or '').split(',') if number.strip()]
@@ -87,5 +84,5 @@ class StockPicking(models.Model):
     def action_inpost_get_label(self):
         for picking in self:
             picking.carrier_id._inpost_attach_labels(picking, picking._inpost_get_tracking_numbers(),
-                                                     picking.company_id.sudo(), is_return=picking.is_return_picking)
+                                                     picking.company_id.sudo())
         return True
