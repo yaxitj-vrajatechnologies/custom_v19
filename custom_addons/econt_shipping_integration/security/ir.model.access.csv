@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_econt_pickup_point_user,econt.pickup.point.user,model_econt_pickup_point,base.group_user,1,0,0,0
+access_econt_pickup_point_salesman,econt.pickup.point.salesman,model_econt_pickup_point,sales_team.group_sale_salesman,1,1,1,1
+access_econt_tracking_event_user,econt.tracking.event.user,model_econt_tracking_event,base.group_user,1,0,0,0
+access_econt_tracking_event_stock_user,econt.tracking.event.stock.user,model_econt_tracking_event,stock.group_stock_user,1,1,1,1
+access_econt_payment_report_stock_manager,econt.payment.report.stock.manager,model_econt_payment_report,stock.group_stock_manager,1,1,1,1
+access_econt_payment_report_wizard_stock_manager,econt.payment.report.wizard.stock.manager,model_econt_payment_report_wizard,stock.group_stock_manager,1,1,1,1

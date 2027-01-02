@@ -15,8 +15,14 @@
                         <div class="fw-bold pb-2 mb-2 border-bottom">
                             <i class="fa fa-info-circle me-1" title="Information"/>API URL Reference
                         </div>
-                        <div><b>SandBox URL :</b> <code>https://api1.correospre.es</code></div>
-                        <div><b>Production URL :</b> <code>https://api1.correos.es</code></div>
+                        <div>
+                            <b>SandBox URL :</b>
+                            <code>https://api1.correospre.es</code>
+                        </div>
+                        <div>
+                            <b>Production URL :</b>
+                            <code>https://api1.correos.es</code>
+                        </div>
                         <div class="mt-2">
                             The sandbox works only after Correos has authorised the public static IP of your Odoo
                             server.
@@ -36,8 +42,6 @@
                             <field name="correos_api_client_secret" password="True"
                                    required="use_correos_shipping_provider"/>
                             <field name="correos_scope"/>
-                            <field name="correos_authorisation_token" readonly="1"/>
-                            <field name="correos_token_expiry"/>
                         </group>
                         <group string="API Credentials" name="correos_api">
                             <field name="correos_preregister_client_id" required="use_correos_shipping_provider"/>
@@ -54,6 +58,10 @@
                             <field name="correos_signatory_name"/>
                             <field name="correos_signatory_dni"/>
                         </group>
+                    </group>
+                    <group>
+                        <field name="correos_authorisation_token" readonly="1"/>
+                        <field name="correos_token_expiry"/>
                     </group>
                     <div class="text-muted mb-2" invisible="not use_correos_shipping_provider">
                         "Generate Access Token" requests a token and saves it here. All Correos calls use this token; it

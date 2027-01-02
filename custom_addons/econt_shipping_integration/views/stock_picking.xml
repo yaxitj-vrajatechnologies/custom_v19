@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="econt_stock_picking_view" model="ir.ui.view">
+        <field name="name">stock.picking.form.econt</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button type="object" name="action_econt_validate_address"
+                        string="Validate Address" class="btn-secondary"
+                        invisible="delivery_type != 'econt' or not econt_carrier_validate_address"
+                        help="Checks the address of the sender and of the recipient with Econt."/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Econt Shipment" name="econt_shipment" invisible="delivery_type != 'econt'">
+                    <group>
+                        <group>
+                            <field name="econt_expected_delivery_date" readonly="1"/>
+                            <field name="econt_discount" readonly="1" invisible="not econt_discount"/>
+                            <field name="econt_pickup_point_id"
+                                   invisible="delivery_type != 'econt' or not econt_carrier_use_locations"/>
+                            <field name="econt_courier_status" readonly="1" invisible="not econt_courier_request_id"/>
+                        </group>
+                        <group>
+                            <field name="econt_currency_id" invisible="1"/>
+                            <field name="econt_carrier_cod" invisible="1"/>
+                            <field name="econt_carrier_declared_value" invisible="1"/>
+                            <field name="econt_carrier_validate_address" invisible="1"/>
+                            <field name="econt_carrier_use_locations" invisible="1"/>
+                            <field name="econt_cod_amount" readonly="carrier_tracking_ref"
+                                   invisible="delivery_type != 'econt' or not econt_carrier_cod"/>
+                            <field name="econt_declared_value" readonly="carrier_tracking_ref"
+                                   invisible="delivery_type != 'econt' or not econt_carrier_declared_value"/>
+                            <field name="econt_customs_invoice" readonly="carrier_tracking_ref"/>
+                        </group>
+                    </group>
+                    <button type="object" name="get_econt_courier_status" string="Get Courier Status"
+                            invisible="not econt_courier_request_id"/>
+                    <div class="text-muted">
+                        Amounts left at 0 are filled with the value of the products of this delivery order when the
+                        shipment is created; amounts you enter are kept. Each backorder gets its own amounts.
+                        COD Amount is used only when Cash on Delivery is enabled on the shipping method, Declared
+                        Value only when Declared Value (Insurance) is enabled.
+                    </div>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='carrier_id']" position="after">
+                <field name="econt_courier_request_id" readonly="1" invisible="delivery_type != 'econt'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

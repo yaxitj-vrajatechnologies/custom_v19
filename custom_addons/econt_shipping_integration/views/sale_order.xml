@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="econt_shipping_sale_order_view" model="ir.ui.view">
+        <field name="name">sale.order.form.econt</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="Econt Pickup Locations" name="econt_pickup_locations"
+                      invisible="not econt_carrier_use_locations">
+                    <group>
+                        <field name="econt_carrier_use_locations" invisible="1"/>
+                        <field name="carrier_id"/>
+                    </group>
+                    <field name="econt_pickup_point_ids" readonly="1">
+                        <list decoration-success="is_selected" decoration-bf="is_selected">
+                            <field name="is_selected" column_invisible="1"/>
+                            <field name="name"/>
+                            <field name="point_identifier"/>
+                            <field name="street"/>
+                            <field name="zip"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                            <button type="object" class="oe_link" icon="fa-arrow-right" name="set_location"
+                                    string="Set Location" invisible="is_selected"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="econt_set_pickup_point_id" readonly="1"/>
+                        <button type="object" class="oe_link" icon="fa-arrow-right" name="get_econt_locations"
+                                string="Get Locations"/>
+                    </group>
+                    <div class="text-muted">
+                        Get Locations lists the Econt offices and automatic post stations close to the delivery
+                        address; Set Location selects one. Then update the shipping cost: the price can depend on the
+                        selected pickup point.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

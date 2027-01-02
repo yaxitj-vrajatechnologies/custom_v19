@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="econt_method_configuration" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.econt</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='destination']" position="before">
+                <page string="Econt Configuration" name="econt_configuration"
+                      invisible="delivery_type != 'econt'">
+                    <div class="row g-3 mt-1">
+
+                        <!-- General -->
+                        <div class="col-lg-6" name="econt_general">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-cog text-primary me-2" title="General"/>General
+                                </h4>
+                                <group>
+                                    <field name="company_id" required="delivery_type == 'econt'"/>
+                                    <field name="econt_package_type_id" required="delivery_type == 'econt'"/>
+                                    <field name="econt_shipment_type" required="delivery_type == 'econt'"/>
+                                </group>
+                            </div>
+                        </div>
+
+                        <!-- Sender and payment -->
+                        <div class="col-lg-6" name="econt_sender">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-building text-primary me-2" title="Sender and Payment"/>Sender and
+                                    Payment
+                                </h4>
+                                <group>
+                                    <field name="econt_sender_type" widget="radio" options="{'horizontal': true}"
+                                           required="delivery_type == 'econt'"/>
+                                    <field name="econt_sender_office_code" placeholder="e.g. 8800"
+                                           invisible="econt_sender_type != 'office'"
+                                           required="delivery_type == 'econt' and econt_sender_type == 'office'"/>
+                                    <field name="econt_payment_side" required="delivery_type == 'econt'"/>
+                                    <field name="econt_payment_method" invisible="econt_payment_side == 'other'"
+                                           required="delivery_type == 'econt' and econt_payment_side != 'other'"/>
+                                    <field name="econt_third_party_client_number"
+                                           invisible="econt_payment_side != 'other'"
+                                           required="delivery_type == 'econt' and econt_payment_side == 'other'"/>
+                                    <field name="econt_negotiated_rate" widget="toggle"/>
+                                </group>
+                                <div class="alert alert-info small mb-0" role="alert"
+                                     invisible="econt_payment_side != 'receiver'">
+                                    <i class="fa fa-info-circle me-1" title="Information"/>The customer pays Econt on
+                                    delivery, so the shipping price on the sales order is 0.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Courier pickup -->
+                        <div class="col-lg-6" name="econt_courier_pickup">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-truck text-primary me-2" title="Courier Pickup"/>Courier Pickup
+                                </h4>
+                                <group invisible="econt_sender_type != 'address'">
+                                    <field name="econt_pickup_request"/>
+                                    <field name="econt_pickup_time_from" widget="float_time"
+                                           invisible="not econt_pickup_request"/>
+                                    <field name="econt_pickup_time_to" widget="float_time"
+                                           invisible="not econt_pickup_request"/>
+                                </group>
+                                <div class="alert alert-info small mb-0" role="alert">
+                                    <i class="fa fa-info-circle me-1" title="Information"/>
+                                    <span invisible="econt_sender_type != 'address'">Enable Pickup Request to call the
+                                        Econt courier to your warehouse with each shipment. Leave it disabled if Econt
+                                        already collects your parcels regularly.
+                                    </span>
+                                    <span invisible="econt_sender_type != 'office'">Not available: you drop the parcels
+                                        at an Econt office. To use it, set Send From to Warehouse Address.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pickup points -->
+                        <div class="col-lg-6" name="econt_pickup_points">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-map-marker text-primary me-2" title="Pickup Points"/>Pickup Points
+                                </h4>
+                                <group>
+                                    <field name="econt_use_locations"/>
+                                    <field name="econt_pickup_type" widget="radio" invisible="not econt_use_locations"
+                                           required="delivery_type == 'econt' and econt_use_locations"/>
+                                </group>
+                                <div class="alert alert-info small mb-0" role="alert">
+                                    <i class="fa fa-info-circle me-1" title="Information"/>
+                                    <span invisible="econt_use_locations">The parcels are delivered to the address of
+                                        the customer.
+                                    </span>
+                                    <span invisible="not econt_use_locations">The pickup point is chosen on the sales
+                                        order (tab Econt Pickup Locations) or at the website checkout. For a delivery
+                                        to the address, use another delivery method with this option disabled.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Delivery time -->
+                        <div class="col-lg-6" name="econt_delivery_time">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-clock-o text-primary me-2" title="Delivery Time"/>Delivery Time
+                                </h4>
+                                <group>
+                                    <field name="econt_saturday_delivery"/>
+                                    <field name="econt_priority_time_from" widget="float_time"/>
+                                    <field name="econt_priority_time_to" widget="float_time"/>
+                                </group>
+                                <div class="alert alert-info small mb-0" role="alert">
+                                    <i class="fa fa-info-circle me-1" title="Information"/>Leave the times at 00:00 for
+                                    no time limit.
+                                    <span invisible="not econt_saturday_delivery">
+                                        <b>Saturday Delivery:</b>
+                                        Econt
+                                        requires a delivery time for it, so 13:00 is sent when Deliver Before is
+                                        00:00.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional services -->
+                        <div class="col-lg-6" name="econt_services">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-star text-primary me-2" title="Additional Services"/>Additional
+                                    Services
+                                </h4>
+                                <group>
+                                    <field name="econt_validate_address"/>
+                                    <field name="econt_sms_notification"/>
+                                    <field name="econt_email_on_delivery"/>
+                                    <field name="econt_delivery_to_floor"/>
+                                    <field name="econt_keep_upright"/>
+                                    <field name="econt_receipt_type"/>
+                                </group>
+                            </div>
+                        </div>
+
+                        <!-- Cash on delivery -->
+                        <div class="col-lg-6" name="econt_cod_block">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-money text-primary me-2" title="Cash on Delivery"/>Cash on Delivery
+                                </h4>
+                                <group>
+                                    <field name="econt_cod"/>
+                                    <field name="econt_cod_template" placeholder="Optional"
+                                           invisible="not econt_cod"/>
+                                </group>
+                                <div class="alert alert-info small mb-0" role="alert" invisible="not econt_cod">
+                                    <i class="fa fa-info-circle me-1" title="Information"/>Econt collects the COD Amount
+                                    of the delivery order from the customer. Left at 0, it is the value of the products
+                                    without the shipping price. Your COD payments are in Inventory / Configuration /
+                                    Econt COD Payment Report.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Declared value -->
+                        <div class="col-lg-6" name="econt_declared_value_block">
+                            <div class="border rounded p-3 h-100">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="fa fa-shield text-primary me-2" title="Insurance"/>Insurance
+                                </h4>
+                                <group>
+                                    <field name="econt_declared_value"/>
+                                </group>
+                                <div class="alert alert-info small mb-0" role="alert"
+                                     invisible="not econt_declared_value">
+                                    <i class="fa fa-info-circle me-1" title="Information"/>Insures the shipment for the
+                                    Declared Value of the delivery order. Left at 0, it is the value of the products.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="econt_configuration" model="ir.ui.view">
+        <field name="name">Econt Configuration</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+                <page string="Econt Configuration" name="econt_configuration">
+                    <group>
+                        <group>
+                            <field name="use_econt_shipping_provider"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="not use_econt_shipping_provider">
+                        <div class="fw-bold border-bottom border-info pb-2 mb-2">
+                            <i class="fa fa-info-circle me-1" title="Information"/>API URL Reference
+                        </div>
+                        <div class="mb-1">
+                            <b>Sandbox URL:</b>
+                            <span class="font-monospace">https://demo.econt.com/ee/services</span>
+                        </div>
+                        <div class="mb-3">
+                            <b>Production URL:</b>
+                            <span class="font-monospace">https://ee.econt.com/services</span>
+                        </div>
+                        <a href="https://www.econt.com/developers/soap-json-api.html" target="_blank"
+                           rel="noopener noreferrer" class="btn btn-light btn-sm" role="button">
+                            <i class="fa fa-file-text-o me-1" title="Documentation"/>How to Obtain Credentials
+                            <i class="fa fa-external-link ms-1" title="Opens in a new tab   "/>
+                        </a>
+                    </div>
+                    <group invisible="not use_econt_shipping_provider">
+                        <field name="econt_api_url" required="use_econt_shipping_provider"/>
+                        <field name="econt_username" required="use_econt_shipping_provider"/>
+                        <field name="econt_password" password="True" required="use_econt_shipping_provider"/>
+                        <field name="econt_client_number"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

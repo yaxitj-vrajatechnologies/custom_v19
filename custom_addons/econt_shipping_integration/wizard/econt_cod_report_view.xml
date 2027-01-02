@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="econt_payment_report_view_list" model="ir.ui.view">
+        <field name="name">econt.payment.report.list</field>
+        <field name="model">econt.payment.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="number"/>
+                <field name="payment_type"/>
+                <field name="pay_type"/>
+                <field name="pay_date"/>
+                <field name="amount"/>
+                <field name="currency"/>
+                <field name="created_time"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="econt_payment_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">econt.payment.report.wizard.form</field>
+        <field name="model">econt.payment.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Econt COD Payment Report">
+                <div class="alert alert-info" role="alert">
+                    <div class="fw-bold border-bottom border-info pb-2 mb-2">
+                        <i class="fa fa-info-circle me-1" title="Information"/>How to use this report
+                    </div>
+                    <p class="mb-2">This report shows the cash on delivery payments of your Econt account.</p>
+                    <ol class="ps-3 mb-2">
+                        <li>Select the Econt <b>Delivery Method</b>. Its company must have the Econt username and
+                            password (Settings / Companies / Econt Configuration).</li>
+                        <li>Select the period with <b>From</b> and <b>To</b>.</li>
+                        <li>Click <b>Get Payment Report</b>. The payments open in a list that you can export to
+                            Excel.</li>
+                    </ol>
+                    <div><b>Note:</b> the payments are read from Econt each time. Nothing is changed in your Econt
+                        account, and no payment is registered in Odoo.</div>
+                </div>
+                <group>
+                    <group>
+                        <field name="carrier_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="get_payment_report" type="object" string="Get Payment Report" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_econt_payment_report_wizard" model="ir.actions.act_window">
+        <field name="name">Econt COD Payment Report</field>
+        <field name="res_model">econt.payment.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_econt_payment_report_wizard" name="Econt COD Payment Report"
+              action="action_econt_payment_report_wizard" parent="stock.menu_delivery" sequence="2"
+              groups="stock.group_stock_manager"/>
+</odoo>
